@@ -9,7 +9,7 @@ Simulating near-infrared spectroscopy with PennyLane2
 
     TODO: Link to the PennyLane2 documentation here (URLs TBD). This demo is not executed when
     the website is built. The outputs shown were generated with the development versions of
-    PennyLane (0.46.0-dev159) and Catalyst (0.16.0-dev147); update them to the open beta release
+    PennyLane (0.46.0-dev166) and Catalyst (0.16.0-dev155); update them to the open beta release
     versions.
 
     TODO: Publish the HC\ :sub:`2`\ N\ :sub:`3` data files and add their download links (URLs TBD)
@@ -275,19 +275,18 @@ for label, target in (("Clifford+T+RZ", gate_set), ("PBC+RZ", pbc_gate_set)):
 #
 #     Clifford+T+RZ, estimated in 4 s
 #     Quantum operations:
-#     - Total: 2.468E+7
-#       - Adjoint(S): 6.920E+5
-#       - Adjoint(T): 924
-#       - CNOT: 1.254E+7
-#       - CZ: 462
-#       - GlobalPhase: 1.383E+6
-#       - Hadamard: 4.150E+6
-#       - PauliMeasure: 1,817
-#       - PauliX: 6,571
-#       - PauliZ: 57,723
+#     - Total: 2.052E+7
+#       - Adjoint(S): 6.919E+5
+#       - Adjoint(T): 684
+#       - CNOT: 1.184E+7
+#       - CZ: 342
+#       - Hadamard: 2.075E+6
+#       - PPM-w-1: 1,492
+#       - PauliX: 4,367
+#       - PauliZ: 57,699
 #       - RZ: 5.157E+6
 #       - S: 6.915E+5
-#       - T: 924
+#       - T: 684
 #     Measurement processes:
 #     - expval(PauliX): 1
 #     - expval(PauliY): 1
@@ -295,12 +294,12 @@ for label, target in (("Clifford+T+RZ", gate_set), ("PBC+RZ", pbc_gate_set)):
 #     Circuit Depth: Not computed
 #     PBC+RZ, estimated in 3 s
 #     Quantum operations:
-#     - Total: 5.612E+7
-#       - GlobalPhase: 1.260E+7
-#       - PPR_2: 64,558
-#       - PPR_4: 3.830E+7
-#       - PPR_8: 1,848
-#       - PauliMeasure: 1,817
+#     - Total: 5.058E+7
+#       - GlobalPhase: 1.121E+7
+#       - PPM-w-1: 1,672
+#       - PPR_2: 62,922
+#       - PPR_4: 3.414E+7
+#       - PPR_8: 1,528
 #       - RZ: 5.157E+6
 #     Measurement processes:
 #     - expval(PauliX): 1
@@ -467,16 +466,16 @@ for stage, resources in specs.resources.items():
 #
 #   .. code-block:: none
 #
-#     Compiled and analyzed in 22 s
+#     Compiled and analyzed in 28 s
 #
 #     Stage                      Operations         RZ           PPRs           PPMs   Magic states
 #     Before MLIR Passes                  3          0              0              0              0
-#     graph-decomposition        24,692,137  5,156,547              0          5,999              0
-#     symbol-dce                 24,692,137  5,156,547              0          5,999              0
-#     gridsynth                 289,434,462          0    264,742,325          5,999              0
-#     to-ppr                    340,959,867          0    316,267,733          5,999              0
-#     ppr-to-ppm              1,238,079,028          0    316,267,732    632,390,732    264,734,429
-#     Device Preprocessing    1,238,079,028          0    316,267,732    632,390,732    264,734,429
+#     graph-decomposition        20,539,945  5,156,547              0          5,217              0
+#     symbol-dce                 20,539,945  5,156,547              0          5,217              0
+#     gridsynth                 285,282,270          0    264,742,325          5,217              0
+#     to-ppr                    328,506,237          0    307,966,295          5,217              0
+#     ppr-to-ppm              1,209,026,050          0    307,966,294    615,790,698    264,734,333
+#     Device Preprocessing    1,209,026,050          0    307,966,294    615,790,698    264,734,333
 
 ######################################################################
 # The three high-level operations become millions of gates, and finally over a billion
