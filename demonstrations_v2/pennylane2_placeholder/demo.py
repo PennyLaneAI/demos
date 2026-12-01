@@ -9,27 +9,27 @@ Simulating near-infrared spectroscopy with PennyLane2
 
     TODO: Link to the PennyLane2 documentation here (URLs TBD). This demo is not executed when
     the website is built. The outputs shown were generated with the development versions of
-    PennyLane (0.46.0-dev166) and Catalyst (0.16.0-dev155); update them to the open beta release
-    versions.
+    PennyLane and Catalyst; update them to the open beta release versions.
 
     TODO: Publish the HC\ :sub:`2`\ N\ :sub:`3` data files and add their download links (URLs TBD)
     to the start of the "Loading in concrete data" section.
 
-PennyLane2 takes quantum algorithms from inspiration to implementation. You write an algorithm
+PennyLane2 takes your quantum algorithms from inspiration to implementation. You write an algorithm
 with high-level, state-of-the-art building blocks, get resource estimates from coarse information
 alone, and then compile and analyze the full algorithm, at scale, in seconds. Compilation and
-resource analysis are two sides of the same coin: the pipeline that compiles a program is also
-what tells you what it costs.
+resource analysis are two sides of the same coin: the pipeline that compiles a program is also what
+tells you what it costs.
 
-We show this with a valuable application: near-infrared spectroscopy (NIRS), which measures how
+We show this with a real application: near-infrared spectroscopy (NIRS), which measures how
 molecules absorb light through overtones and combinations of their vibrations. These spectra are a
 fingerprint for chemical detection, and computing them accurately is a natural application for
 quantum computers [#Loaiza2025]_.
 
-In this demo, we define the NIRS algorithm for the azidoacetylene molecule
-(HC\ :sub:`2`\ N\ :sub:`3`) with only abstract inputs and shape information, and get resource
-estimates in seconds. Then we replace the coarse data with actual data, compile the algorithm with
-billions of operations, and analyze its resources along the way.
+In this demo, we begin by drafting the NIRS algorithm for the azidoacetylene molecule
+(HC\ :sub:`2`\ N\ :sub:`3`) using only metadata, through PennyLane2's abstract types, and extract
+resource estimates in seconds. Then we implement the algorithm in full simply by injecting the
+real data into the *same* workflow, compile it to billions of operations, and analyze its
+resources along the way.
 
 PennyLane2 runs every program through a single compilation pipeline, powered by
 `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is what makes estimating,
@@ -48,35 +48,39 @@ compiling and analyzing algorithms at this scale fast.
 # :math:`C(t)`, damped to account for the width of the absorption peaks.
 #
 # A quantum computer estimates :math:`C(t)` with a Hadamard test: a control qubit decides whether
-# the time evolution is applied, and the expectation values of :math:`X` and :math:`Y` on that
-# qubit give the real and imaginary parts of :math:`C(t)`. This is repeated at the evolution times
+# the time evolution is applied, and the expectation values of :math:`X` and :math:`Y` on that qubit
+# give the real and imaginary parts of :math:`C(t)`. This is repeated at the evolution times
 # :math:`t_k = k\tau` with :math:`k = 1, \dots, k_{\max}`. Following [#Malpathak2026]_, we use
 # :math:`\tau = 250` atomic units and :math:`k_{\max} = 300`, enough to resolve the spectrum to
 # about 10 cm\ :sup:`-1`. The longest evolution, :math:`t = k_{\max}\tau`, needs the largest
-# circuit, so that is the one we build. For a detailed walkthrough of spectroscopy algorithms of
-# this kind, see the :doc:`X-ray Absorption Spectroscopy (XAS) <demos/tutorial_xas>` demo.
+# circuit, so that is the one we build. For a detailed walkthrough of the theory behind
+# spectroscopy algorithms like this one, see the `X-ray Absorption Spectroscopy (XAS)
+# <https://pennylane.ai/qml/demos/tutorial_xas>`__ demo.
 #
 # Also following [#Malpathak2026]_, we write :math:`H` in the Christiansen form, in which each
 # vibrational mode is encoded in a few qubits, one per vibrational state (modal) of that mode. We
-# split :math:`H` into fragments with Christiansen greedy fragmentation (CGF). Each fragment is a
+# split :math:`H` into fragments with Christiansen Greedy Fragmentation (CGF). Each fragment is a
 # basis rotation followed by a diagonal operator, so its time evolution is cheap to implement. We
 # approximate :math:`e^{-iHt}` with a second-order product formula of these fragments, with
 # :math:`r = 2` Trotter steps per time step :math:`\tau`. [#Malpathak2026]_ picks :math:`r` per
-# molecule from a Trotter error estimate, and finds :math:`r = 2` for CH\ :sub:`4`; we use the same
-# value for HC\ :sub:`2`\ N\ :sub:`3`, which that work does not cover.
+# molecule from a Trotter error estimate, and finds :math:`r = 2` for CH\ :sub:`4`; we use that same
+# value for HC\ :sub:`2`\ N\ :sub:`3`.
 #
 # Estimating resources with coarse information
 # --------------------------------------------
 #
-# How many resources does this algorithm need for HC\ :sub:`2`\ N\ :sub:`3`? With PennyLane2, we
-# can answer this before computing a single Hamiltonian coefficient. Operators accept abstract
-# inputs, which have a shape but no values, and :func:`~pennylane.estimate` projects the resources
+# How many resources does this algorithm need for HC\ :sub:`2`\ N\ :sub:`3`? With PennyLane2, we can
+# answer this before computing a single Hamiltonian coefficient. Operators accept abstract inputs,
+# which have a shape but no values, and `estimate()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.estimate.html>`__ projects the resources
 # of a circuit onto a gate set without running it.
 #
 # HC\ :sub:`2`\ N\ :sub:`3` has 12 vibrational modes. With 4 modals per mode, the system register
-# has 48 qubits. Its Hamiltonian is split into 5 fragments, and its initial state is a
-# superposition of 19 basis states. A :class:`~pennylane.CGFHamiltonian` is defined by its core
-# and leaf tensors, and we only give their shapes, with :data:`~pennylane.typing.Float`.
+# has 48 qubits. Its Hamiltonian is split into 5 fragments, and its initial state is a superposition
+# of 19 basis states. A `CGFHamiltonian
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.CGFHamiltonian.html>`__ is defined by its
+# core and leaf tensors, and we only give their shapes, with `Float
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.typing.Float.html>`__.
 #
 # The state preparation needs to know which basis states make up the initial state at compile
 # time, because the circuit that prepares them depends on their bit patterns. We don't have them
@@ -84,7 +88,6 @@ compiling and analyzing algorithms at this scale fast.
 # which dominates the cost.
 
 import random
-
 import pennylane as qp
 
 
@@ -111,20 +114,27 @@ hamiltonian, state = abstract_molecule(num_modes=12)
 #
 # The circuit uses three high-level operations from PennyLane2:
 #
-# * :class:`~pennylane.SumOfSlatersPrep` prepares :math:`|\psi\rangle`, a sparse superposition of
-#   basis states.
-# * :class:`~pennylane.TrotterCGF` applies the Trotterized time evolution under the CGF
-#   Hamiltonian, and :func:`~pennylane.ctrl` controls it on the Hadamard-test qubit.
-# * :class:`~pennylane.PhaseGradientStatePrep` prepares a phase gradient state, which lets us
-#   implement many rotations with cheap arithmetic instead of costly rotation synthesis. See the
-#   :doc:`phase gradient demo <demos/efficient_rotations_with_phase_gradient_states>` for how
-#   this works.
+# * `SumOfSlatersPrep
+#   <https://docs.pennylane.ai/en/latest/code/api/pennylane.SumOfSlatersPrep.html>`__ prepares
+#   :math:`|\psi\rangle`, a sparse superposition of basis states.
+# * `TrotterCGF <https://docs.pennylane.ai/en/latest/code/api/pennylane.TrotterCGF.html>`__ applies
+#   the Trotterized time evolution under the CGF Hamiltonian, and `ctrl()
+#   <https://docs.pennylane.ai/en/latest/code/api/pennylane.ctrl.html>`__ controls it on the
+#   Hadamard-test qubit.
+# * `PhaseGradientStatePrep
+#   <https://docs.pennylane.ai/en/latest/code/api/pennylane.PhaseGradientStatePrep.html>`__ prepares
+#   a phase gradient state, which lets us implement many rotations with cheap arithmetic instead of
+#   costly rotation synthesis. See the `phase gradient demo
+#   <https://pennylane.ai/qml/demos/efficient_rotations_with_phase_gradient_states>`__ for how this
+#   works.
 #
 # Besides the Hadamard-test qubit and the system register, each operation needs some auxiliary
-# wires. :meth:`~pennylane.SumOfSlatersPrep.required_register_sizes` tells us how many the state
-# preparation needs, and the phase gradient registers need as many qubits as there are bits of
-# precision in each rotation angle. :func:`~pennylane.registers` then assigns wires to every
-# register.
+# wires. `required_register_sizes()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.SumOfSlatersPrep.html#pennylane.SumOfSlatersPrep.required_register_sizes>`__
+# tells us how many the state preparation needs, and the phase gradient registers need as many
+# qubits as there are bits of precision in each rotation angle. `registers()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.registers.html>`__ then assigns wires to
+# every register.
 
 epsilon = 1e-10  # accuracy of each rotation
 sos_registers = ("enumeration_wires", "identification_wires", "qrom_work_wires", "mcx_cache_wires")
@@ -147,13 +157,15 @@ def make_registers(state):
 
 
 ######################################################################
-# Next, we create two decomposition rules that use the phase gradient state on our registers.
-# The first, from
-# :func:`~pennylane.transforms.decompositions.make_selectpaulirot_to_phase_gradient_decomp`,
-# implements the multiplexed rotations (:class:`~pennylane.SelectPauliRot`) in the state
+# Next, we create two decomposition rules that use the phase gradient state on our registers. The
+# first, from `make_selectpaulirot_to_phase_gradient_decomp()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.transforms.decompositions.make_selectpaulirot_to_phase_gradient_decomp.html>`__,
+# implements the multiplexed rotations (`SelectPauliRot
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.SelectPauliRot.html>`__) in the state
 # preparation with arithmetic on the phase gradient register. The second, from
-# :func:`~pennylane.transforms.decompositions.make_phase_gradient_distillation_decomp`, prepares
-# the phase gradient state itself. We name the first rule so that we can select it when
+# `make_phase_gradient_distillation_decomp()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.transforms.decompositions.make_phase_gradient_distillation_decomp.html>`__,
+# prepares the phase gradient state itself. We name the first rule so that we can select it when
 # compiling.
 
 decomps = qp.transforms.decompositions
@@ -170,10 +182,10 @@ def make_rules(registers):
 
 
 ######################################################################
-# Finally, the circuit itself. It runs on ``null.qubit``
-# (:class:`~pennylane.devices.NullQubit`), a device that performs no simulation at all: our
-# circuits have well over a hundred qubits, far beyond what we could simulate classically, and
-# we only want to estimate, compile and analyze them.
+# Finally, the circuit itself. It runs on ``null.qubit`` (`NullQubit
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.devices.NullQubit.html>`__), a device that
+# performs no simulation at all: our circuits have well over a hundred qubits, far beyond what we
+# could simulate classically, and we only want to estimate, compile and analyze them.
 
 
 def make_circuit(hamiltonian, state, registers, k_max):
@@ -205,8 +217,8 @@ def make_circuit(hamiltonian, state, registers, k_max):
 
 ######################################################################
 # We build the circuit for the longest evolution time, :math:`k_{\max} = 300`. Only the register
-# sizes matter for the estimate, so even the wire labels can be abstract, with
-# :func:`~pennylane.core.abstractify`.
+# sizes matter for the estimate, so even the wire labels can be abstract, with `abstractify()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.core.operator.abstractify.html>`__.
 
 
 def abstract_registers(state):
@@ -230,29 +242,36 @@ circuit = make_circuit(hamiltonian, state, registers, k_max=300)
 # operations [#Litinski2019]_. In both, we keep the :math:`R_Z` rotations by arbitrary angles
 # explicit, since they are synthesized from the other gates later, during compilation.
 #
-# The weights in the gate sets tell the decomposition how much each gate costs, and
-# :func:`~pennylane.decompose` selects our phase gradient rule for the multiplexed rotations. Our
-# custom rules are registered locally, with :func:`~pennylane.decomposition.local_decomps`, while
-# estimating.
+# The weights in the gate sets tell the decomposition how much each gate costs, and `decompose()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.decompose.html>`__ selects our phase
+# gradient rule for the multiplexed rotations. Our custom rules are registered locally, with
+# `local_decomps()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.decomposition.local_decomps.html>`__,
+# while estimating.
 
-clifford = {
-    "X": 1, "Y": 1, "Z": 1, "S": 10, "Hadamard": 10, "SX": 10, "Adjoint(S)": 10, "Adjoint(SX)": 10,
-    "CNOT": 50, "CY": 50, "CZ": 50, "GlobalPhase": 0, "Identity": 0,
-}  # fmt: skip
-measurements = {
-    "PauliMeasure": 1, "PauliMeasureMP": 1, "MidMeasure": 1, "MidMeasureMP": 1,
-    "MidCircuitMeasure": 1,
-}  # fmt: skip
+clifford = (
+    dict.fromkeys(["X", "Y", "Z"], 1)
+    | dict.fromkeys(["S", "Hadamard", "SX", "Adjoint(S)", "Adjoint(SX)"], 10)
+    | dict.fromkeys(["CNOT", "CY", "CZ"], 50)
+    | {"GlobalPhase": 0, "Identity": 0}
+)
+measurement_names = [
+    "PauliMeasure",
+    "PauliMeasureMP",
+    "MidMeasure",
+    "MidMeasureMP",
+    "MidCircuitMeasure",
+]
+measurements = dict.fromkeys(measurement_names, 1)
 gate_set = {"T": 100, "Adjoint(T)": 100, "RZ": 5000} | clifford | measurements
-pbc_gate_set = {"PPR_8": 100, "PPR_4": 10, "PPR_2": 1, "GlobalPhase": 0, "RZ": 5000} | {
-    name: 2 for name in measurements
-}
+pbc_gate_set = {"PPR_8": 100, "PPR_4": 10, "PPR_2": 1, "GlobalPhase": 0, "RZ": 5000}
+pbc_gate_set |= dict.fromkeys(measurement_names, 2)
 decompose = qp.decompose(
     gate_set=gate_set, fixed_decomps={qp.SelectPauliRot: "nirs_spr_phase_gradient"}
 )
 
 
-def estimate(circuit, rules, target):
+def estimate_resources(circuit, rules, target):
     compiled = qp.qjit(decompose(circuit), target="mlir_opt", enable_aot_compilation=False)
     with qp.decomposition.local_decomps():
         for op, rule in rules.items():
@@ -264,7 +283,7 @@ import time
 
 for label, target in (("Clifford+T+RZ", gate_set), ("PBC+RZ", pbc_gate_set)):
     start = time.perf_counter()
-    specs = estimate(circuit, rules, target)
+    specs = estimate_resources(circuit, rules, target)
     print(f"{label}, estimated in {time.perf_counter() - start:.0f} s")
     print(specs.resources)
 
@@ -273,7 +292,7 @@ for label, target in (("Clifford+T+RZ", gate_set), ("PBC+RZ", pbc_gate_set)):
 #
 #   .. code-block:: none
 #
-#     Clifford+T+RZ, estimated in 4 s
+#     Clifford+T+RZ, estimated in 5 s
 #     Quantum operations:
 #     - Total: 2.052E+7
 #       - Adjoint(S): 6.919E+5
@@ -326,12 +345,14 @@ for num_modes in mode_counts:
     hamiltonian, state = abstract_molecule(num_modes)
     registers = abstract_registers(state)
     circuit = make_circuit(hamiltonian, state, registers, k_max=300)
-    resources = estimate(circuit, make_rules(registers), gate_set).resources
+    resources = estimate_resources(circuit, make_rules(registers), gate_set).resources
     num_qubits.append(resources.num_wires)
     num_rotations.append(resources.quantum_operations["RZ"])
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5), layout="constrained")
-ax1.plot(mode_counts, [n / 1e6 for n in num_rotations], "o-", color="#2a78d6", linewidth=2, markersize=8)
+ax1.plot(
+    mode_counts, [n / 1e6 for n in num_rotations], "o-", color="#2a78d6", linewidth=2, markersize=8
+)
 ax1.set(xlabel="Vibrational modes", title="$R_Z$ rotations (millions)", ylim=(0, None))
 ax2.plot(mode_counts, num_qubits, "o-", color="#2a78d6", linewidth=2, markersize=8)
 ax2.set(xlabel="Vibrational modes", title="Logical qubits", ylim=(0, None))
@@ -403,17 +424,20 @@ circuit = make_circuit(hamiltonian, state, registers, k_max=300)
 # Compilation and resource analysis
 # ---------------------------------
 #
-# To compile the circuit, we chain compilation passes into a
-# :class:`~pennylane.CompilePipeline`. Here we target PBC:
+# To compile the circuit, we chain compilation passes into a `CompilePipeline
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.CompilePipeline.html>`__. Here we target
+# PBC:
 #
-# #. The ``decompose`` pass from before breaks the circuit down into Clifford gates, :math:`T`
-#    gates and :math:`R_Z` rotations.
-# #. :func:`~pennylane.transforms.gridsynth` approximates each :math:`R_Z` rotation to accuracy
-#    :math:`\epsilon` with :math:`\pi/8` and Clifford PPRs. We use it because its cost per
-#    rotation is close to the one assumed in [#Malpathak2026]_.
-# #. :func:`~pennylane.transforms.to_ppr` converts the remaining gates into PPRs, and
-#    :func:`~pennylane.transforms.ppr_to_ppm` replaces every PPR with Pauli product measurements
-#    (PPMs).
+# #. The ``decompose`` pass from before breaks the circuit down into Clifford gates, :math:`T` gates
+#    and :math:`R_Z` rotations.
+# #. `gridsynth() <https://docs.pennylane.ai/en/latest/code/api/pennylane.gridsynth.html>`__
+#    approximates each :math:`R_Z` rotation to accuracy :math:`\epsilon` with :math:`\pi/8` and
+#    Clifford PPRs. We use it because its cost per rotation is close to the one assumed in
+#    [#Malpathak2026]_.
+# #. `to_ppr() <https://docs.pennylane.ai/en/latest/code/api/pennylane.transforms.to_ppr.html>`__
+#    converts the remaining gates into PPRs, and `ppr_to_ppm()
+#    <https://docs.pennylane.ai/en/latest/code/api/pennylane.transforms.ppr_to_ppm.html>`__ replaces
+#    every PPR with Pauli product measurements (PPMs).
 #
 # One more pass is needed in between. The decomposition keeps a function for every rule it
 # considered, even the ones it did not use, and some of those contain controlled :math:`R_Z`
@@ -429,13 +453,15 @@ pipeline = qp.CompilePipeline(
 )
 
 ######################################################################
-# We apply the pipeline, compile with :func:`~pennylane.qjit`, and analyze the resources of the
-# circuit after every pass with :func:`~pennylane.analyze`. Since we only analyze the circuit and
-# never run it, we ask ``qjit`` to stop once the compilation passes are done
+# We apply the pipeline, compile with `qjit()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.qjit.html>`__, and analyze the resources
+# of the circuit after every pass with `analyze()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane.analyze.html>`__. Since we only analyze
+# the circuit and never run it, we ask ``qjit`` to stop once the compilation passes are done
 # (``target="mlir_opt"``) instead of producing an executable.
 
 
-def analyze(circuit, rules, level):
+def compile_and_analyze(circuit, rules, level):
     compiled = qp.qjit(pipeline(circuit), target="mlir_opt", enable_aot_compilation=False)
     with qp.decomposition.local_decomps():
         for op, rule in rules.items():
@@ -444,12 +470,14 @@ def analyze(circuit, rules, level):
 
 
 start = time.perf_counter()
-specs = analyze(circuit, rules, level="all")
+specs = compile_and_analyze(circuit, rules, level="all")
 print(f"Compiled and analyzed in {time.perf_counter() - start:.0f} s\n")
 
 ######################################################################
-# The full report lists every gate type, and every PPR and PPM by its weight, the number of
-# qubits it acts on. To keep things short, we summarize it for each stage of the pipeline.
+# ``qp.analyze`` returns a full report, which prints as a table with one column per stage and one
+# row per gate type. It lists every PPR and PPM separately by its weight, the number of qubits it
+# acts on, which makes it over 80 rows long here. We summarize it for each stage of the pipeline
+# instead.
 
 print(f"{'Stage':<22}{'Operations':>15}{'RZ':>11}{'PPRs':>15}{'PPMs':>15}{'Magic states':>15}")
 for stage, resources in specs.resources.items():
@@ -466,7 +494,7 @@ for stage, resources in specs.resources.items():
 #
 #   .. code-block:: none
 #
-#     Compiled and analyzed in 28 s
+#     Compiled and analyzed in 26 s
 #
 #     Stage                      Operations         RZ           PPRs           PPMs   Magic states
 #     Before MLIR Passes                  3          0              0              0              0
@@ -496,7 +524,7 @@ num_operations, compile_times = [], []
 for k_max in k_maxes:
     circuit = make_circuit(hamiltonian, state, registers, k_max=k_max)
     start = time.perf_counter()
-    specs = analyze(circuit, rules, level="user")
+    specs = compile_and_analyze(circuit, rules, level="user")
     compile_times.append(time.perf_counter() - start)
     num_operations.append(specs.resources.total_quantum_operations)
 
@@ -504,7 +532,9 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5), layout="constrained")
 ax1.plot(k_maxes, num_operations, "o-", color="#2a78d6", linewidth=2, markersize=8)
 ax1.set(xscale="log", yscale="log", xlabel="$k_{\\max}$", title="Compiled operations")
 ax2.plot(k_maxes, compile_times, "o-", color="#2a78d6", linewidth=2, markersize=8)
-ax2.set(xscale="log", xlabel="$k_{\\max}$", title="Compile time (s)", ylim=(0, 1.2 * max(compile_times)))
+ax2.set(
+    xscale="log", xlabel="$k_{\\max}$", title="Compile time (s)", ylim=(0, 1.2 * max(compile_times))
+)
 for ax in (ax1, ax2):
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", alpha=0.3)
@@ -535,8 +565,8 @@ plt.show()
 # To learn more, see the PennyLane2 documentation, including the guide for users
 # `coming from PennyLane Classic
 # <https://docs.pennylane.ai/en/latest/introduction/coming_from_classic.html>`__, and the
-# :doc:`resource estimation demo for spectroscopy
-# <demos/tutorial_resource_estimation_spectroscopy>`.
+# `resource estimation demo for spectroscopy
+# <https://pennylane.ai/qml/demos/tutorial_resource_estimation_spectroscopy>`__.
 #
 # References
 # ----------
