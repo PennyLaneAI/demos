@@ -1,21 +1,22 @@
 {
-  "title": "Simulating near-infrared spectroscopy with PennyLane2",
+  "title": "Compiling near-infrared spectroscopy with the PennyLane2 beta",
   "authors": [
     {
-      "username": "isaacdevlugt"
+      "username": "ANT0N"
     },
     {
-      "username": "ANT0N"
+      "username": "isaacdevlugt"
     }
   ],
   "executable_stable": false,
   "executable_latest": false,
-  "dateOfPublication": "2026-11-13T00:00:00+00:00",
-  "dateOfLastModification": "2026-11-23T00:00:00+00:00",
+  "dateOfPublication": "2026-12-16T00:00:00+00:00",
+  "dateOfLastModification": "2026-12-16T00:00:00+00:00",
   "categories": [
     "Algorithms",
     "Quantum Chemistry",
-    "Compilation"
+    "Compilation",
+    "Resource Estimation"
   ],
   "tags": [],
   "previewImages": [

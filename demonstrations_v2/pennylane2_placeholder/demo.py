@@ -1,6 +1,6 @@
 r"""
-Simulating near-infrared spectroscopy with PennyLane2
-=====================================================
+Compiling near-infrared spectroscopy with the PennyLane2 beta
+=============================================================
 
 .. note::
 
