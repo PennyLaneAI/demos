@@ -7,6 +7,8 @@ Compiling near-infrared spectroscopy with the PennyLane2 beta
     This demo is only compatible with ``pennylane2``, which can be installed with
     ``pip install pennylane2`` in your Python environment.
 
+.. warn::
+
     TODO: Link to the PennyLane2 documentation here (URLs TBD). This demo is not executed when
     the website is built. The outputs shown were generated with the development versions of
     PennyLane and Catalyst; update them to the open beta release versions.
@@ -65,8 +67,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # --------------------
 #
 # The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state were computed classically and
-# stored as NumPy arrays. TODO: download links for the data (URLs TBD). Place them in a
-# ``nirs_data`` folder next to this demo.
+# stored as NumPy arrays.
 #
 # The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF), and a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
