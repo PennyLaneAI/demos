@@ -20,19 +20,20 @@ Compiling near-infrared spectroscopy with the PennyLane2 beta
     TODO: Publish the HC\ :sub:`2`\ N\ :sub:`3` data files and add their download links (URLs TBD)
     to the start of the "Loading the molecule" section.
 
-Fault-tolerant quantum algorithms are published as equations and resource tables. Turning one into
-a program you can compile and inspect usually means writing its circuits by hand, and then waiting
-on a compiler that was never built for a billion gates. Can we *use PennyLane2* to go from a
-published algorithm to exact fault-tolerant resource counts, for a circuit of over a billion
-operations, in seconds?
+The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever before:
+take your meaningful quantum algorithms from inspiration to implementation.
+Fault-tolerant quantum algorithms are a topic of much research, and often times the published result
+includes an estimate of an algorithm's quantum resources, but not necessarily an end-to-end software
+implementation.
+With PennyLane2, can we do both at once?
 
-We answer this with a real application: near-infrared spectroscopy (NIRS) of the azidoacetylene
-molecule (HC\ :sub:`2`\ N\ :sub:`3`) [#Loaiza2025]_. By the end of this tutorial, we will have
+In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy [#Loaiza2025]_.
+By the end of this tutorial, we will have
 
-* written the full NIRS circuit with three high-level PennyLane2 operations,
+* written the full circuit with three high-level PennyLane2 operations,
 * estimated its cost in Clifford gates, :math:`T` gates and :math:`R_Z` rotations, and
-* compiled it to Pauli-based computation, with its resources analyzed after every compilation
-  pass.
+* compiled it to Pauli-based computation (TODO: add link to compilation page for PBC),
+  with its resources analyzed after each compilation pass is applied.
 
 PennyLane2 runs every program through a single compilation pipeline, powered by
 `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is what makes estimating,
@@ -40,22 +41,23 @@ compiling and analyzing algorithms at this scale fast.
 """
 
 ######################################################################
-# NIRS in brief
+# Near-infrared Spectroscopy
 # -------------
 #
-# The NIRS spectrum is the Fourier transform of the time-correlation function
+# The near-infrared spectrum is described by the Fourier transform of the time-correlation function
 # :math:`C(t) = \langle \psi | e^{-iHt} | \psi \rangle`, where :math:`H` is the vibrational
 # Hamiltonian of the molecule and :math:`|\psi\rangle` the state created when it absorbs light
 # [#Loaiza2025]_. A quantum computer estimates :math:`C(t)` with a Hadamard test, at the times
 # :math:`t_k = k\tau` for :math:`k = 1, \dots, k_{\max}`. The time evolution is a product formula
 # of the fragments of :math:`H` in Christiansen form, with :math:`r` Trotter steps per time step
-# [#Malpathak2026]_. For the theory behind spectroscopy algorithms like this one, see the `X-ray
-# Absorption Spectroscopy (XAS) <https://pennylane.ai/qml/demos/tutorial_xas>`__ demo.
+# [#Malpathak2026]_.
+# The theory behind this algorithm is not unlike that of other spectroscopy applications,
+# which we explain in detail in our demo on `X-ray absorption spectroscopy <https://pennylane.ai/qml/demos/tutorial_xas>`__.
 #
-# We follow [#Malpathak2026]_ with :math:`\tau = 250` atomic units, :math:`k_{\max} = 300` and
+# We follow from [#Malpathak2026]_ with :math:`\tau = 250` atomic units, :math:`k_{\max} = 300` and
 # :math:`r = 2`, and synthesize every rotation to an accuracy of :math:`\epsilon = 10^{-10}`. The
-# longest evolution, :math:`t = k_{\max}\tau`, needs the largest circuit, so that is the one we
-# build.
+# longest evolution ():math:`t = k_{\max}\tau`) needs the largest circuit, and that is the one we
+# will build.
 
 tau = 250.0  # time step, in atomic units
 k_max = 300  # number of time steps
