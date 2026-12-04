@@ -85,8 +85,8 @@ epsilon = 1e-10  # accuracy of each rotation
 # The initial state is a superposition of a few basis states,
 # described by indices and their respective coefficients.
 
-import numpy as np
 import pennylane2 as qp
+import numpy as np
 
 ham_data = np.load("nirs_data/hc2n3/cgf_regrouped.npz")
 hamiltonian = qp.CGFHamiltonian(
