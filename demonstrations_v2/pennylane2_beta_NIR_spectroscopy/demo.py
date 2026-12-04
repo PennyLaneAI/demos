@@ -115,11 +115,26 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 # Building the circuit
 # --------------------
 #
-# Besides the Hadamard-test qubit and the system register, the circuit needs auxiliary wires.
-# `required_register_sizes()
+# The circuit implementation takes the form of a Hadamard test. It consists of two primary
+# components:
+#
+# * `SumOfSlatersPrep
+#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html>`__ prepares
+#   the initial state :math:`|\psi\rangle`.
+# * `TrotterCGF <https://docs.pennylane.ai/en/latest/code/api/pennylane2.TrotterCGF.html>`__ applies
+#   the time evolution, controlled on the Hadamard-test qubit with `ctrl()
+#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.ctrl.html>`__.
+#
+# A helper, `PhaseGradientStatePrep
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.PhaseGradientStatePrep.html>`__, also
+# prepares a phase gradient state. The decomposition of the state preparation uses it to apply its
+# rotations with cheap arithmetic (see the `phase gradient demo
+# <https://pennylane.ai/qml/demos/efficient_rotations_with_phase_gradient_states>`__).
+#
+# Each component needs its own wires. `required_register_sizes()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html#pennylane2.SumOfSlatersPrep.required_register_sizes>`__
-# tells us how many the state preparation needs, and the phase gradient registers need one qubit
-# per bit of precision in the rotation angles. `registers()
+# tells us how many auxiliary wires the state preparation needs, and the phase gradient registers
+# need one qubit per bit of precision in the rotation angles. `registers()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.registers.html>`__ assigns wires to every
 # register.
 
@@ -139,28 +154,16 @@ registers = qp.registers(
 )
 
 ######################################################################
-# The circuit itself is three operations:
-#
-# * `PhaseGradientStatePrep
-#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.PhaseGradientStatePrep.html>`__
-#   prepares a phase gradient state, which turns rotations into cheap arithmetic (see the `phase
-#   gradient demo
-#   <https://pennylane.ai/qml/demos/efficient_rotations_with_phase_gradient_states>`__).
-# * `SumOfSlatersPrep
-#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html>`__ prepares
-#   :math:`|\psi\rangle`.
-# * `TrotterCGF <https://docs.pennylane.ai/en/latest/code/api/pennylane2.TrotterCGF.html>`__ applies
-#   the time evolution, controlled on the Hadamard-test qubit with `ctrl()
-#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.ctrl.html>`__.
-#
-# It runs on `null.qubit
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.devices.NullQubit.html>`__, which
-# performs no simulation: we only want to compile and analyze the circuit.
+# We now write the circuit as a QNode and compile it with `qjit()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.qjit.html>`__. With
+# ``enable_aot_compilation=False``, the compilation waits until the circuit is called, so we can
+# still apply transforms to it afterwards.
 
-dev = qp.device("null.qubit", wires=sum(len(wires) for wires in registers.values()))
+num_wires = sum(len(wires) for wires in registers.values())
 
 
-@qp.qnode(dev)
+@qp.qjit(enable_aot_compilation=False)
+@qp.qnode(qp.device("null.qubit", wires=num_wires))
 def circuit():
     qp.PhaseGradientStatePrep(registers["phase_grad_wires"])
     qp.SumOfSlatersPrep(
@@ -188,14 +191,14 @@ def circuit():
 #
 # To count gates, the high-level operations must be decomposed. We add two decomposition rules
 # that use the phase gradient registers: `make_selectpaulirot_to_phase_gradient_decomp()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.decompositions.make_selectpaulirot_to_phase_gradient_decomp.html>`__
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_selectpaulirot_to_phase_gradient_decomp.html>`__
 # implements the multiplexed rotations (`SelectPauliRot
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SelectPauliRot.html>`__) of the state
 # preparation, and `make_phase_gradient_distillation_decomp()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.decompositions.make_phase_gradient_distillation_decomp.html>`__
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_phase_gradient_distillation_decomp.html>`__
 # prepares the phase gradient state itself. We name the first rule so that we can select it.
 
-decomps = qp.transforms.decompositions
+decomps = qp.decomposition_rules
 pg_wires = {name: registers[name] for name in ("angle_wires", "phase_grad_wires", "work_wires")}
 
 spr_rule = decomps.make_selectpaulirot_to_phase_gradient_decomp(**pg_wires)
@@ -232,15 +235,10 @@ decompose = qp.decompose(gate_set=gate_set, fixed_decomps={qp.SelectPauliRot: sp
 # Estimating Clifford+T resources
 # -------------------------------
 #
-# We compile the decomposed circuit with `qjit()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.qjit.html>`__. Since we never run it, we
-# ask ``qjit`` to stop once the compilation passes are done (``target="mlir_opt"``) instead of
-# producing an executable. `estimate()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__ then counts its
-# resources in our gate set.
+# `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__ counts the
+# resources of the decomposed circuit in our gate set.
 
-compiled = qp.qjit(decompose(circuit), target="mlir_opt", enable_aot_compilation=False)
-print(qp.estimate(compiled, target=gate_set)())
+print(qp.estimate(decompose(circuit), target=gate_set)())
 
 ######################################################################
 # .. rst-class:: sphx-glr-script-out
@@ -305,7 +303,7 @@ print(qp.estimate(compiled, target=gate_set)())
 pipeline = qp.CompilePipeline(
     decompose,
     qp.transform(pass_name="symbol-dce"),
-    qp.transforms.gridsynth(epsilon=epsilon, method="mixed", ppr_basis=True),
+    qp.gridsynth(epsilon=epsilon, method="mixed", ppr_basis=True),
     qp.transforms.to_ppr,
     qp.transforms.ppr_to_ppm,
 )
@@ -314,8 +312,7 @@ pipeline = qp.CompilePipeline(
 # `analyze() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.analyze.html>`__ reports the
 # resources of the compiled circuit after every pass.
 
-compiled = qp.qjit(pipeline(circuit), target="mlir_opt", enable_aot_compilation=False)
-print(qp.analyze(compiled, level="all")())
+print(qp.analyze(pipeline(circuit), level="all")())
 
 ######################################################################
 # .. rst-class:: sphx-glr-script-out
