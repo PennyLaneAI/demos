@@ -5,9 +5,9 @@ Compiling near-infrared spectroscopy with the PennyLane2 beta
 .. note::
 
     This demo is only compatible with ``pennylane2``, which can be installed with
-    ``pip install pennylane2`` in your Python environment.
+    ``pip install --pre pennylane2`` in your Python environment.
 
-.. warn::
+.. warning::
 
     TODO: Link to the PennyLane2 documentation here (URLs TBD). This demo is not executed when
     the website is built. The outputs shown were generated with the development versions of
@@ -17,18 +17,21 @@ Compiling near-infrared spectroscopy with the PennyLane2 beta
     ``docs.pennylane.ai/en/latest``, since the PennyLane2 documentation URLs are not final yet.
     Verify every link manually before publishing.
 
+    TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
+    that the demo runs and its outputs match.
+
     TODO: Publish the HC\ :sub:`2`\ N\ :sub:`3` data files and add their download links (URLs TBD)
     to the start of the "Loading the molecule" section.
 
-The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever before:
-take your meaningful quantum algorithms from inspiration to implementation.
-Fault-tolerant quantum algorithms are a topic of much research, and often times the published result
-includes an estimate of an algorithm's quantum resources, but not necessarily an end-to-end software
-implementation.
+The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever
+before: take your meaningful quantum algorithms from inspiration to implementation.
+Fault-tolerant quantum algorithms are a topic of much research, and often times the published
+result includes an estimate of an algorithm's quantum resources, but not necessarily an end-to-end
+software implementation.
 With PennyLane2, can we do both at once?
 
-In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy [#Loaiza2025]_.
-By the end of this tutorial, we will have
+In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy
+[#Loaiza2025]_. By the end of this tutorial, we will have
 
 * written the full circuit with three high-level PennyLane2 operations,
 * estimated its cost in Clifford gates, :math:`T` gates and :math:`R_Z` rotations, and
@@ -41,8 +44,8 @@ compiling and analyzing algorithms at this scale fast.
 """
 
 ######################################################################
-# Near-infrared Spectroscopy
-# -------------
+# Near-infrared spectroscopy
+# --------------------------
 #
 # The near-infrared spectrum is described by the Fourier transform of the time-correlation function
 # :math:`C(t) = \langle \psi | e^{-iHt} | \psi \rangle`, where :math:`H` is the vibrational
@@ -52,11 +55,12 @@ compiling and analyzing algorithms at this scale fast.
 # of the fragments of :math:`H` in Christiansen form, with :math:`r` Trotter steps per time step
 # [#Malpathak2026]_.
 # The theory behind this algorithm is not unlike that of other spectroscopy applications,
-# which we explain in detail in our demo on `X-ray absorption spectroscopy <https://pennylane.ai/qml/demos/tutorial_xas>`__.
+# which we explain in detail in our demo on `X-ray absorption spectroscopy
+# <https://pennylane.ai/qml/demos/tutorial_xas>`__.
 #
 # We follow from [#Malpathak2026]_ with :math:`\tau = 250` atomic units, :math:`k_{\max} = 300` and
 # :math:`r = 2`, and synthesize every rotation to an accuracy of :math:`\epsilon = 10^{-10}`. The
-# longest evolution ():math:`t = k_{\max}\tau`) needs the largest circuit, and that is the one we
+# longest evolution (:math:`t = k_{\max}\tau`) needs the largest circuit, and that is the one we
 # will build.
 
 tau = 250.0  # time step, in atomic units
@@ -67,12 +71,14 @@ epsilon = 1e-10  # accuracy of each rotation
 ######################################################################
 # Loading the molecule
 # --------------------
-#
+# We study azidoacetylene (HC\ :sub:2\ N\ :sub:3), which is the molecule [#Loaiza2025]_ uses to
+# motivate NIR-based chemical detection.
 # The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state are stored as NumPy arrays.
 # These were computed classically.
 #
 # The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF),
-# which is quite similar to the Compressed-Double Factorization (CDF) technique (TODO: add citation).
+# which is quite similar to the compressed double factorization (CDF) technique
+# (TODO: add citation).
 # PennyLane2 provides a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
 # which holds the tensors that define the fragments.
@@ -365,11 +371,11 @@ print(qp.analyze(compiled, level="all")())
 #     - Qubit disjoint depth     |        - |        - |        - | 2.647E+8 | 2.961E+8 | 8.687E+8 | 8.687E+8
 
 ######################################################################
-# We left out the rows of the PPMs on 4 to 49 qubits, which come from the state preparations and
+# We left out the rows of the PPMs on 4 to 49 qubits, which come from ``SumOfSlatersPrep`` and
 # stay the same through every pass. The three operations we wrote become twenty million gates, and
-# finally over a billion PBC instructions. Every :math:`R_Z` rotation becomes about 50 :math:`\pi/8` PPRs, and each of those
-# consumes a magic state (``pbc.fabricate``), the most expensive resource on a fault-tolerant
-# quantum computer.
+# finally over a billion PBC instructions. Every :math:`R_Z` rotation becomes about 50
+# :math:`\pi/8` PPRs, and each of those consumes a magic state (``pbc.fabricate``), the most
+# expensive resource on a fault-tolerant quantum computer.
 #
 # Conclusion
 # ----------
