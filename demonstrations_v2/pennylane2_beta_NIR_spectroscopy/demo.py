@@ -71,14 +71,14 @@ epsilon = 1e-10  # accuracy of each rotation
 ######################################################################
 # Loading the molecule
 # --------------------
-# We study azidoacetylene (HC\ :sub:2\ N\ :sub:3), which is the molecule [#Loaiza2025]_ uses to
+# We study azidoacetylene (HC\ :sub:`2`\ N\ :sub:`3`), which is the molecule [#Loaiza2025]_ uses to
 # motivate NIR-based chemical detection.
 # The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state are stored as NumPy arrays.
 # These were computed classically.
 #
 # The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF),
-# which is quite similar to the compressed double factorization (CDF) technique
-# (TODO: add citation).
+# which is quite similar to the Compressed Double Factorization (CDF) technique
+# [#Cohn2021]_ [#Oumarou2024]_.
 # PennyLane2 provides a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
 # which holds the tensors that define the fragments.
@@ -396,6 +396,12 @@ print(qp.analyze(compiled, level="all")())
 # References
 # ----------
 #
+# .. [#Cohn2021]
+#
+#     J. Cohn, M. Motta, R. M. Parrish,
+#     "Quantum Filter Diagonalization with Compressed Double-Factorized Hamiltonians".
+#     `PRX Quantum 2, 040352 (2021) <https://doi.org/10.1103/PRXQuantum.2.040352>`__.
+#
 # .. [#Loaiza2025]
 #
 #     I. Loaiza, S. Fomichev, D. Motlagh, P. A. M. Casares, D. Honciuc Menendez, S. Shum,
@@ -414,4 +420,10 @@ print(qp.analyze(compiled, level="all")())
 #     S. Malpathak, S. D. Kallullathil, I. Loaiza, S. Fomichev, J. M. Arrazola, A. F. Izmaylov,
 #     "Trotter simulation of vibrational Hamiltonians on a quantum computer".
 #     `J. Chem. Theory Comput. 22, 95 (2026) <https://doi.org/10.1021/acs.jctc.5c01600>`__.
+#
+# .. [#Oumarou2024]
+#
+#     O. Oumarou, M. Scheurer, R. M. Parrish, E. G. Hohenstein, C. Gogolin,
+#     "Accelerating Quantum Computations of Chemistry Through Regularized Compressed Double
+#     Factorization". `Quantum 8, 1371 (2024) <https://doi.org/10.22331/q-2024-06-13-1371>`__.
 #
