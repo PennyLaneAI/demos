@@ -68,13 +68,16 @@ epsilon = 1e-10  # accuracy of each rotation
 # Loading the molecule
 # --------------------
 #
-# The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state were computed classically and
-# stored as NumPy arrays.
+# The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state are stored as NumPy arrays.
+# These were computed classically.
 #
-# The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF), and a
+# The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF),
+# which is quite similar to the Compressed-Double Factorization (CDF) technique (TODO: add citation).
+# PennyLane2 provides a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
-# holds the tensors that define them. The initial state is a superposition of a few basis states,
-# given by their coefficients and their indices.
+# which holds the tensors that define the fragments.
+# The initial state is a superposition of a few basis states,
+# described by indices and their respective coefficients.
 
 import numpy as np
 import pennylane2 as qp
