@@ -186,15 +186,20 @@ def circuit():
 
 
 ######################################################################
-# Choosing the decompositions
-# ---------------------------
+# A critical step in compiling a quantum algorithm is decomposing its operators into a target gate
+# set. PennyLane2 allows several decomposition rules to be registered for each operator, alongside
+# compact descriptions of their resources. The `decompose()
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ transform takes a
+# target gate set with weighted costs, and searches through the registered rules to find the
+# cheapest decomposition.
 #
-# To count gates, the high-level operations must be decomposed. We add two decomposition rules
-# that use the phase gradient registers: `make_selectpaulirot_to_phase_gradient_decomp()
+# This is where the phase gradient register comes in. We register two rules that use it:
+# `make_selectpaulirot_to_phase_gradient_decomp()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_selectpaulirot_to_phase_gradient_decomp.html>`__
 # implements the multiplexed rotations (`SelectPauliRot
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SelectPauliRot.html>`__) of the state
-# preparation, and `make_phase_gradient_distillation_decomp()
+# preparation as additions into the phase gradient register, and
+# `make_phase_gradient_distillation_decomp()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_phase_gradient_distillation_decomp.html>`__
 # prepares the phase gradient state itself. We name the first rule so that we can select it.
 
@@ -211,12 +216,14 @@ qp.add_decomps(qp.SelectPauliRot, spr_rule)
 qp.add_decomps(qp.PhaseGradientStatePrep, pgsp_rule)
 
 ######################################################################
+# A quick estimate
+# ----------------
+#
 # Our target gate set is made of Clifford gates, :math:`T` gates and :math:`R_Z` rotations, the
 # standard way to count the cost of fault-tolerant algorithms. Each gate has a weight, which tells
 # the decomposition how much it costs. An :math:`R_Z` rotation weighs about as much as the 50
-# :math:`T` gates it takes to synthesize it. `decompose()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ then finds the
-# cheapest decomposition into this gate set, using our rule for ``SelectPauliRot``.
+# :math:`T` gates it takes to synthesize it. We fix ``SelectPauliRot`` to our rule, and let
+# ``decompose`` choose the cheapest decomposition for everything else.
 
 clifford = (
     dict.fromkeys(["X", "Y", "Z"], 1)
@@ -232,11 +239,8 @@ gate_set = {"T": 100, "Adjoint(T)": 100, "RZ": 5000} | clifford | measurements
 decompose = qp.decompose(gate_set=gate_set, fixed_decomps={qp.SelectPauliRot: spr_rule.name})
 
 ######################################################################
-# Estimating Clifford+T resources
-# -------------------------------
-#
-# `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__ counts the
-# resources of the decomposed circuit in our gate set.
+# `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__ then counts
+# the resources of the decomposed circuit in this gate set.
 
 print(qp.estimate(decompose(circuit), target=gate_set)())
 
@@ -274,8 +278,8 @@ print(qp.estimate(decompose(circuit), target=gate_set)())
 # Most of the cost is in the :math:`R_Z` rotations of the time evolution: over five million of
 # them, each worth about 50 :math:`T` gates at our accuracy [#Malpathak2026]_.
 #
-# Compiling to Pauli-based computation
-# ------------------------------------
+# A thorough analysis
+# -------------------
 #
 # The estimate counts :math:`R_Z` rotations, but does not synthesize them. To get exact counts, we
 # compile the circuit all the way to `Pauli-based computation
