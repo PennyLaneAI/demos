@@ -316,9 +316,10 @@ pipeline = qp.CompilePipeline(
 
 ######################################################################
 # `analyze() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.analyze.html>`__ reports the
-# resources of the compiled circuit after every pass.
+# resources of the compiled circuit at the levels we ask for: before any pass (``0``), after
+# ``gridsynth`` (``3``) and after ``ppr_to_ppm`` (``5``). Every pass up to each level is applied.
 
-print(qp.analyze(pipeline(circuit), level="all")())
+print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 
 ######################################################################
 # .. rst-class:: sphx-glr-script-out
@@ -330,55 +331,49 @@ print(qp.analyze(pipeline(circuit), level="all")())
 #     Shots: Shots(total=None)
 #     Levels:
 #     - 0: Before MLIR Passes
-#     - 1: After graph-decomposition
-#     - 2: After symbol-dce
 #     - 3: After gridsynth
-#     - 4: After to-ppr
 #     - 5: After ppr-to-ppm
-#     - 6: After Device Preprocessing
 #
-#     ↓Metric             Level→ |        0 |        1 |        2 |        3 |        4 |        5 |        6
-#     -------------------------------------------------------------------------------------------------------
+#     ↓Metric             Level→ |        0 |        3 |        5
+#     -----------------------------------------------------------
 #     Quantum operations:        |
-#     - Total                    |        3 | 2.054E+7 | 2.054E+7 | 2.853E+8 | 3.285E+8 | 1.209E+9 | 1.209E+9
-#       - 1C(TrotterCGF)         |        1 |        0 |        0 |        0 |        0 |        0 |        0
-#       - PhaseGradientStatePrep |        1 |        0 |        0 |        0 |        0 |        0 |        0
-#       - SumOfSlatersPrep       |        1 |        0 |        0 |        0 |        0 |        0 |        0
-#       - Adjoint(S)             |        0 | 6.923E+5 | 6.923E+5 | 6.923E+5 |        0 |        0 |        0
-#       - Adjoint(T)             |        0 |    1,419 |    1,419 |    1,419 |        0 |        0 |        0
-#       - CNOT                   |        0 | 1.185E+7 | 1.185E+7 | 1.185E+7 |        0 |        0 |        0
-#       - CZ                     |        0 |      710 |      710 |      710 |        0 |        0 |        0
-#       - GlobalPhase            |        0 |        1 |        1 | 5.157E+6 | 2.053E+7 | 2.053E+7 | 2.053E+7
-#       - Hadamard               |        0 | 2.076E+6 | 2.076E+6 | 2.076E+6 |        0 |        0 |        0
-#       - PPM-w1                 |        0 |    2,519 |    2,519 |    2,519 |    2,519 | 3.079E+8 | 3.079E+8
-#       - PPM-w2                 |        0 |       73 |       73 |       73 |       73 | 2.960E+8 | 2.960E+8
-#       - PPM-w3                 |        0 |       71 |       71 |       71 |       71 | 1.185E+7 | 1.185E+7
-#       - ...                    |      ... |      ... |      ... |      ... |      ... |      ... |      ...
-#       - PauliX                 |        0 |   10,952 |   10,952 |   10,952 |        0 |        0 |        0
-#       - PauliZ                 |        0 |   57,747 |   57,747 |   57,747 |        0 |        0 |        0
-#       - RZ                     |        0 | 5.157E+6 | 5.157E+6 |        0 |        0 |        0 |        0
-#       - S                      |        0 | 6.915E+5 | 6.915E+5 | 6.915E+5 |        0 |        0 |        0
-#       - T                      |        0 |    1,419 |    1,419 |    1,419 |        0 |        0 |        0
-#       - PPR-pi/2-w1            |        0 |        0 |        0 |    4,855 |   73,553 | 2.961E+8 | 2.961E+8
-#       - PPR-pi/4-w1            |        0 |        0 |        0 |    5,975 | 3.131E+7 |        0 |        0
-#       - PPR-pi/8-w1            |        0 |        0 |        0 | 2.647E+8 | 2.647E+8 |        0 |        0
-#       - PPR-pi/4-w2            |        0 |        0 |        0 |        0 | 1.185E+7 |        0 |        0
-#       - PPR-pi/2-w2            |        0 |        0 |        0 |        0 |        0 | 1.185E+7 | 1.185E+7
-#       - pbc.fabricate          |        0 |        0 |        0 |        0 |        0 | 2.647E+8 | 2.647E+8
+#     - Total                    |        3 | 2.853E+8 | 1.209E+9
+#       - 1C(TrotterCGF)         |        1 |        0 |        0
+#       - PhaseGradientStatePrep |        1 |        0 |        0
+#       - SumOfSlatersPrep       |        1 |        0 |        0
+#       - Adjoint(S)             |        0 | 6.923E+5 |        0
+#       - Adjoint(T)             |        0 |    1,419 |        0
+#       - CNOT                   |        0 | 1.185E+7 |        0
+#       - CZ                     |        0 |      710 |        0
+#       - GlobalPhase            |        0 | 5.157E+6 | 2.053E+7
+#       - Hadamard               |        0 | 2.076E+6 |        0
+#       - PPM-w1                 |        0 |    2,519 | 3.079E+8
+#       - PPM-w2                 |        0 |       73 | 2.960E+8
+#       - PPM-w3                 |        0 |       71 | 1.185E+7
+#       - ...                    |      ... |      ... |      ...
+#       - PPR-pi/2-w1            |        0 |    4,855 | 2.961E+8
+#       - PPR-pi/4-w1            |        0 |    5,975 |        0
+#       - PPR-pi/8-w1            |        0 | 2.647E+8 |        0
+#       - PauliX                 |        0 |   10,952 |        0
+#       - PauliZ                 |        0 |   57,747 |        0
+#       - S                      |        0 | 6.915E+5 |        0
+#       - T                      |        0 |    1,419 |        0
+#       - PPR-pi/2-w2            |        0 |        0 | 1.185E+7
+#       - pbc.fabricate          |        0 |        0 | 2.647E+8
 #     Measurement processes:     |
-#     - expval(PauliX)           |        1 |        1 |        1 |        1 |        1 |        1 |        1
-#     - expval(PauliY)           |        1 |        1 |        1 |        1 |        1 |        1 |        1
-#     Total wires                |      176 |      176 |      176 |      176 |      176 | 3.079E+8 | 3.079E+8
+#     - expval(PauliX)           |        1 |        1 |        1
+#     - expval(PauliY)           |        1 |        1 |        1
+#     Total wires                |      176 |      176 | 3.079E+8
 #     PBC Depths:                |
-#     - Any commuting depth      |        - |        - |        - | 2.647E+8 | 2.842E+8 | 8.569E+8 | 8.569E+8
-#     - Qubit disjoint depth     |        - |        - |        - | 2.647E+8 | 2.961E+8 | 8.687E+8 | 8.687E+8
+#     - Any commuting depth      |        - | 2.647E+8 | 8.569E+8
+#     - Qubit disjoint depth     |        - | 2.647E+8 | 8.687E+8
 
 ######################################################################
-# We left out the rows of the PPMs on 4 to 49 qubits, which come from ``SumOfSlatersPrep`` and
-# stay the same through every pass. The three operations we wrote become twenty million gates, and
-# finally over a billion PBC instructions. Every :math:`R_Z` rotation becomes about 50
-# :math:`\pi/8` PPRs, and each of those consumes a magic state (``pbc.fabricate``), the most
-# expensive resource on a fault-tolerant quantum computer.
+# We left out the rows of the PPMs on 4 to 49 qubits, which come from ``SumOfSlatersPrep`` and do
+# not change after the decomposition. The three operations we wrote become over a quarter of a
+# billion operations after ``gridsynth``, and finally over a billion PBC instructions. Every
+# :math:`R_Z` rotation becomes about 50 :math:`\pi/8` PPRs, and each of those consumes a magic state
+# (``pbc.fabricate``), the most expensive resource on a fault-tolerant quantum computer.
 #
 # Conclusion
 # ----------
@@ -387,7 +382,7 @@ print(qp.analyze(pipeline(circuit), level="all")())
 # for over a billion operations, in seconds? Yes. We wrote the NIRS algorithm of
 # [#Loaiza2025]_ and [#Malpathak2026]_ for HC\ :sub:`2`\ N\ :sub:`3` as three high-level
 # operations, estimated its Clifford+T cost, and compiled it to over a billion Pauli-based
-# instructions, with its resources analyzed after every pass. The whole compilation takes about
+# instructions, with its resources analyzed along the way. The whole compilation takes about
 # half a minute.
 #
 # To learn more, see the PennyLane2 documentation, including the guide for users
