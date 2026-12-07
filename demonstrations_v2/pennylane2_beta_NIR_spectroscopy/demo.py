@@ -187,7 +187,7 @@ def circuit():
 
 ######################################################################
 # A critical step in compiling a quantum algorithm is decomposing its operators into a target gate
-# set. PennyLane2 allows several decomposition rules to be registered for each operator, alongside
+# set. PennyLane2 individual operators to register several decomposition rules, alongside
 # compact descriptions of their resources. The `decompose()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ transform takes a
 # target gate set with weighted costs, and searches through the registered rules to find the
@@ -201,7 +201,7 @@ def circuit():
 # preparation as additions into the phase gradient register, and
 # `make_phase_gradient_distillation_decomp()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_phase_gradient_distillation_decomp.html>`__
-# prepares the phase gradient state itself. We name the first rule so that we can select it.
+# prepares the phase gradient state itself.
 
 decomps = qp.decomposition_rules
 pg_wires = {name: registers[name] for name in ("angle_wires", "phase_grad_wires", "work_wires")}
