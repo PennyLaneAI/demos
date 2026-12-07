@@ -156,8 +156,8 @@ registers = qp.registers(
 ######################################################################
 # We now write the circuit as a QNode and compile it with `qjit()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.qjit.html>`__. With
-# ``enable_aot_compilation=False``, the compilation waits until the circuit is called, so we can
-# still apply transforms to it afterwards.
+# ``enable_aot_compilation=False``, compilation is delayed until the QNode is called, so we can
+# still apply transforms before then.
 
 num_wires = sum(len(wires) for wires in registers.values())
 
@@ -187,7 +187,7 @@ def circuit():
 
 ######################################################################
 # A critical step in compiling a quantum algorithm is decomposing its operators into a target gate
-# set. PennyLane2 individual operators to register several decomposition rules, alongside
+# set. PennyLane2 allows individual operators to register several decomposition rules, alongside
 # compact descriptions of their resources. The `decompose()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ transform takes a
 # target gate set with weighted costs, and searches through the registered rules to find the
@@ -219,11 +219,11 @@ qp.add_decomps(qp.PhaseGradientStatePrep, pgsp_rule)
 # A quick estimate
 # ----------------
 #
-# Our target gate set is made of Clifford gates, :math:`T` gates and :math:`R_Z` rotations, the
-# standard way to count the cost of fault-tolerant algorithms. Each gate has a weight, which tells
-# the decomposition how much it costs. An :math:`R_Z` rotation weighs about as much as the 50
-# :math:`T` gates it takes to synthesize it. We fix ``SelectPauliRot`` to our rule, and let
-# ``decompose`` choose the cheapest decomposition for everything else.
+# Before compiling in full, we'll estimate the resources to get an idea of the scale of our
+# algorithm. We'll include Clifford gates, :math:`T` gates and :math:`R_Z` rotations in our target
+# gate set, the standard way to count the cost of fault-tolerant algorithms. Each gate has a
+# weight, which tells the decomposition system how much it costs. An :math:`R_Z` rotation weighs
+# about as much as the 50 :math:`T` gates it takes to synthesize it.
 
 clifford = (
     dict.fromkeys(["X", "Y", "Z"], 1)
@@ -236,13 +236,13 @@ measurements = dict.fromkeys(
 )
 gate_set = {"T": 100, "Adjoint(T)": 100, "RZ": 5000} | clifford | measurements
 
-decompose = qp.decompose(gate_set=gate_set, fixed_decomps={qp.SelectPauliRot: spr_rule.name})
-
 ######################################################################
-# `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__ then counts
-# the resources of the decomposed circuit in this gate set.
+# The `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__
+# function provides a resource projection by querying the decomposition system: it picks the
+# cheapest registered rule for every operator, by the weights of our gate set, and compounds the
+# resources without the cost of decomposing the operators.
 
-print(qp.estimate(decompose(circuit), target=gate_set)())
+print(qp.estimate(circuit, target=gate_set)())
 
 ######################################################################
 # .. rst-class:: sphx-glr-script-out
@@ -292,8 +292,9 @@ print(qp.estimate(decompose(circuit), target=gate_set)())
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CompilePipeline.html>`__ chains the
 # compilation passes:
 #
-# #. ``decompose``, from above, breaks the circuit down into Clifford gates, :math:`T` gates and
-#    :math:`R_Z` rotations.
+# #. ``decompose`` breaks the circuit down into our gate set. Unlike the estimate, we fix the rule
+#    for ``SelectPauliRot`` by its name: by our weights, its default decomposition into
+#    :math:`R_Z` rotations is cheaper than our phase gradient rule.
 # #. Catalyst's ``symbol-dce`` pass removes the decomposition rules that were not used, some of
 #    which contain controlled rotations that the next pass cannot handle.
 # #. `gridsynth() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.gridsynth.html>`__
@@ -304,6 +305,7 @@ print(qp.estimate(decompose(circuit), target=gate_set)())
 #    <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.ppr_to_ppm.html>`__
 #    replaces every PPR with PPMs.
 
+decompose = qp.decompose(gate_set=gate_set, fixed_decomps={qp.SelectPauliRot: spr_rule.name})
 pipeline = qp.CompilePipeline(
     decompose,
     qp.transform(pass_name="symbol-dce"),
