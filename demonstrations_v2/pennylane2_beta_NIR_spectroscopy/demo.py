@@ -52,8 +52,8 @@ compiling and analyzing algorithms at this scale fast.
 # of the fragments of :math:`H` in Christiansen form, with :math:`r` Trotter steps per time step
 # [#Malpathak2026]_.
 # The theory behind this algorithm is not unlike that of other spectroscopy applications,
-# which we explain in detail in our demo on `X-ray absorption spectroscopy
-# <https://pennylane.ai/qml/demos/tutorial_xas>`__.
+# which we explain in detail in our demo on :doc:`X-ray absorption spectroscopy
+# <demos/tutorial_xas>`.
 #
 # We follow from [#Malpathak2026]_ with :math:`\tau = 250` atomic units, :math:`k_{\max} = 300` and
 # :math:`r = 2`, and synthesize every rotation to an accuracy of :math:`\epsilon = 10^{-10}`. The
@@ -125,8 +125,8 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 # A helper, `PhaseGradientStatePrep
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.PhaseGradientStatePrep.html>`__, also
 # prepares a phase gradient state. The decomposition of the state preparation uses it to apply its
-# rotations with cheap arithmetic (see the `phase gradient demo
-# <https://pennylane.ai/qml/demos/efficient_rotations_with_phase_gradient_states>`__).
+# rotations with cheap arithmetic (see the :doc:`phase gradient demo
+# <demos/efficient_rotations_with_phase_gradient_states>`).
 #
 # Each component needs its own wires. `required_register_sizes()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html#pennylane2.SumOfSlatersPrep.required_register_sizes>`__
@@ -223,20 +223,14 @@ qp.add_decomps(qp.PhaseGradientStatePrep, pgsp_rule)
 # provide our own weights to the gates included in the gate set, which the decomposition system
 # will account for during optimization.
 
-gate_set = {
-    "T": 100,
-    "Adjoint(T)": 100,
-    "RZ": 5000,
-    "X": 1,
-    "Z": 1,
-    "S": 10,
-    "Adjoint(S)": 10,
-    "Hadamard": 10,
-    "CNOT": 50,
-    "CZ": 50,
-    "GlobalPhase": 0,
-    "PauliMeasure": 1,
-}
+gate_set = (
+    {"RZ": 5000}
+    | {"T": 100, "Adjoint(T)": 100}
+    | {"CNOT": 50, "CZ": 50}
+    | {"Hadamard": 10, "S": 10, "Adjoint(S)": 10}
+    | {"X": 1, "Z": 1, "PauliMeasure": 1}
+    | {"GlobalPhase": 0}
+)
 
 ######################################################################
 # The `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__
@@ -277,8 +271,9 @@ print(qp.estimate(circuit, target=gate_set)())
 #     Circuit Depth: Not computed
 
 ######################################################################
-# Most of the cost is in the :math:`R_Z` rotations of the time evolution: over five million of
-# them, each worth about 50 :math:`T` gates at our accuracy [#Malpathak2026]_.
+# Most of the cost is in the :math:`R_Z` rotations of the time evolution: about
+# :math:`5.2 \times 10^6` of them, each worth about 50 :math:`T` gates at our accuracy
+# [#Malpathak2026]_. That is roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
 #
 # A thorough analysis
 # -------------------
@@ -393,8 +388,8 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 # To learn more, see the PennyLane2 documentation, including the guide for users
 # `coming from PennyLane Classic
 # <https://docs.pennylane.ai/en/latest/introduction/coming_from_classic.html>`__, and the
-# `resource estimation demo for spectroscopy
-# <https://pennylane.ai/qml/demos/tutorial_resource_estimation_spectroscopy>`__.
+# :doc:`resource estimation demo for spectroscopy
+# <demos/tutorial_resource_estimation_spectroscopy>`.
 #
 # References
 # ----------
