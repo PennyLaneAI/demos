@@ -221,25 +221,30 @@ qp.add_decomps(qp.PhaseGradientStatePrep, pgsp_rule)
 #
 # Before compiling in full, we'll estimate the resources to get an idea of the scale of our
 # algorithm. We'll include Clifford gates, :math:`T` gates and :math:`R_Z` rotations in our target
-# gate set, the standard way to count the cost of fault-tolerant algorithms. Each gate has a
-# weight, which tells the decomposition system how much it costs. An :math:`R_Z` rotation weighs
-# about as much as the 50 :math:`T` gates it takes to synthesize it.
+# gate set, a common way to count the cost of fault-tolerant algorithms before the rotations are
+# synthesized, along with the Pauli measurements used to prepare the phase gradient state. We
+# provide our own weights to the gates included in the gate set, which the decomposition system
+# will account for during optimization.
 
-clifford = (
-    dict.fromkeys(["X", "Y", "Z"], 1)
-    | dict.fromkeys(["S", "Hadamard", "SX", "Adjoint(S)", "Adjoint(SX)"], 10)
-    | dict.fromkeys(["CNOT", "CY", "CZ"], 50)
-    | {"GlobalPhase": 0, "Identity": 0}
-)
-measurements = dict.fromkeys(
-    ["PauliMeasure", "PauliMeasureMP", "MidMeasure", "MidMeasureMP", "MidCircuitMeasure"], 1
-)
-gate_set = {"T": 100, "Adjoint(T)": 100, "RZ": 5000} | clifford | measurements
+gate_set = {
+    "T": 100,
+    "Adjoint(T)": 100,
+    "RZ": 5000,
+    "X": 1,
+    "Z": 1,
+    "S": 10,
+    "Adjoint(S)": 10,
+    "Hadamard": 10,
+    "CNOT": 50,
+    "CZ": 50,
+    "GlobalPhase": 0,
+    "PauliMeasure": 1,
+}
 
 ######################################################################
 # The `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__
-# function provides a resource projection by querying the decomposition system: it picks the
-# cheapest registered rule for every operator, by the weights of our gate set, and compounds the
+# function provides a resource projection by querying the decomposition system: it picks the most
+# efficient registered rule for every operator, by the weights of our gate set, and compounds the
 # resources without the cost of decomposing the operators.
 
 print(qp.estimate(circuit, target=gate_set)())
