@@ -183,9 +183,9 @@ def circuit():
 
 
 ######################################################################
-# A critical step in compiling a quantum algorithm is decomposing its operators into a target gate
-# set. PennyLane2 allows individual operators to register several decomposition rules, alongside
-# compact descriptions of their resources. The `decompose()
+# A critical step in compiling a quantum algorithm is decomposing its operations into a lower-level
+# gate set. PennyLane2 allows individual operators to register several decomposition rules,
+# alongside compact descriptions of their resources. The `decompose()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ transform takes a
 # target gate set with weighted costs, and searches through the registered rules to find the
 # cheapest decomposition.
@@ -234,9 +234,9 @@ gate_set = (
 
 ######################################################################
 # The `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__
-# function provides a resource projection by querying the decomposition system: it picks the most
-# efficient registered rule for every operator, by the weights of our gate set, and compounds the
-# resources without the cost of decomposing the operators.
+# function provides a resource projection by querying the decomposition system: it selects the most
+# efficient registered rule for every operator with respect to the weighted gate set, and compounds
+# the resources without the computational cost of decomposing the operators.
 
 print(qp.estimate(circuit, target=gate_set)())
 
@@ -273,7 +273,7 @@ print(qp.estimate(circuit, target=gate_set)())
 ######################################################################
 # Most of the cost is in the :math:`R_Z` rotations of the time evolution: about
 # :math:`5.2 \times 10^6` of them, each worth about 50 :math:`T` gates at our accuracy
-# [#Malpathak2026]_. That is roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
+# [#Malpathak2026]_. That amounts to roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
 #
 # A thorough analysis
 # -------------------
@@ -315,9 +315,9 @@ pipeline = qp.CompilePipeline(
 )
 
 ######################################################################
-# `analyze() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.analyze.html>`__ reports the
-# resources of the compiled circuit at the levels we ask for: before any pass (``0``), after
-# ``gridsynth`` (``3``) and after ``ppr_to_ppm`` (``5``).
+# The `analyze() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.analyze.html>`__ function
+# reports the resources at specific levels we ask for. In this case: before any pass is applied
+# (``0``), after ``gridsynth`` (``3``), and after ``ppr_to_ppm`` (``5``).
 
 print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 
@@ -369,11 +369,12 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     - Qubit disjoint depth     |        - | 2.647E+8 | 8.687E+8
 
 ######################################################################
-# We left out the rows of the PPMs on 4 to 49 qubits, which come from ``SumOfSlatersPrep`` and do
-# not change after the decomposition. The three operations we wrote become over a quarter of a
-# billion operations after ``gridsynth``, and finally over a billion PBC instructions. Every
-# :math:`R_Z` rotation becomes about 50 :math:`\pi/8` PPRs, and each of those consumes a magic state
-# (``pbc.fabricate``), the most expensive resource on a fault-tolerant quantum computer.
+# We've left out the rows of the PPMs on 4 to 49 qubits, which come from ``SumOfSlatersPrep`` and
+# have consistent counts throughout compilation. The three high-level operations we initially wrote
+# our circuit with have now become over a quarter of a billion operations after ``gridsynth``, and
+# finally over a billion PBC instructions. Every :math:`R_Z` rotation becomes about 50 :math:`\pi/8`
+# PPRs, and each of those consumes a magic state (``pbc.fabricate``), the dominant cost of
+# fault-tolerant computation [#Litinski2019]_.
 #
 # Conclusion
 # ----------
