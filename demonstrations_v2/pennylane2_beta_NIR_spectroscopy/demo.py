@@ -20,9 +20,6 @@ Compiling near-infrared spectroscopy with the PennyLane2 beta
     TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
     that the demo runs and its outputs match.
 
-    TODO: Publish the HC\ :sub:`2`\ N\ :sub:`3` data files and add their download links (URLs TBD)
-    to the start of the "Loading the molecule" section.
-
 The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever
 before: take your meaningful quantum algorithms from inspiration to implementation.
 Fault-tolerant quantum algorithms are a topic of much research, and often times the published
@@ -88,14 +85,14 @@ epsilon = 1e-10  # accuracy of each rotation
 import pennylane2 as qp
 import numpy as np
 
-ham_data = np.load("nirs_data/hc2n3/cgf_regrouped.npz")
+ham_data = np.load("nirs_data/hc2n3_hamiltonian.npz")
 hamiltonian = qp.CGFHamiltonian(
     core_tensors=ham_data["core_tensors"],
     leaf_tensors=ham_data["leaf_tensors"],
     nuc_constant=ham_data["nuc_constant"].item(),
 )
 
-state_data = np.load("nirs_data/hc2n3/vscf_state.npz")
+state_data = np.load("nirs_data/hc2n3_state.npz")
 coefficients = state_data["coefficients"]
 indices = tuple(int(i) for i in state_data["indices"])
 num_qubits = state_data["num_qubits"].item()
