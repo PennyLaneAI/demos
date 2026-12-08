@@ -4,7 +4,7 @@ Compiling near-infrared spectroscopy with the PennyLane2 beta
 
 .. note::
 
-    This demo is only compatible with ``pennylane2``, which can be installed with
+    This demo is compatible with ``pennylane2``, which can be installed with
     ``pip install --pre pennylane2`` in your Python environment.
 
 .. warning::
@@ -25,14 +25,15 @@ before: take your meaningful quantum algorithms from inspiration to implementati
 Fault-tolerant quantum algorithms are a topic of much research, and often times the published
 result includes an estimate of an algorithm's quantum resources, but not necessarily an end-to-end
 software implementation.
-With PennyLane2, can we do both at once?
+With PennyLane2, why not do both at once?
 
 In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy
 [#Loaiza2025]_. By the end of this tutorial, we will have
 
 * written the full circuit with three high-level PennyLane2 operations,
 * estimated its cost in Clifford gates, :math:`T` gates and :math:`R_Z` rotations, and
-* compiled it to Pauli-based computation (TODO: add link to compilation page for PBC),
+* compiled it to `Pauli-based computation
+  <https://pennylane.ai/compilation/pauli-based-computation>`__,
   with its resources analyzed after each compilation pass is applied.
 
 PennyLane2 runs every program through a single compilation pipeline, powered by
@@ -44,13 +45,13 @@ compiling and analyzing algorithms at this scale fast.
 # Near-infrared spectroscopy
 # --------------------------
 #
-# The near-infrared spectrum is described by the Fourier transform of the time-correlation function
-# :math:`C(t) = \langle \psi | e^{-iHt} | \psi \rangle`, where :math:`H` is the vibrational
-# Hamiltonian of the molecule and :math:`|\psi\rangle` the state created when it absorbs light
-# [#Loaiza2025]_. A quantum computer estimates :math:`C(t)` with a Hadamard test, at the times
-# :math:`t_k = k\tau` for :math:`k = 1, \dots, k_{\max}`. The time evolution is a product formula
-# of the fragments of :math:`H` in Christiansen form, with :math:`r` Trotter steps per time step
-# [#Malpathak2026]_.
+# The near-infrared spectrum of a molecule is described by the Fourier transform of the
+# time-correlation function :math:`C(t) = \langle \psi | e^{-iHt} | \psi \rangle`, where :math:`H`
+# is the vibrational Hamiltonian of the molecule and :math:`|\psi\rangle` the state created when it
+# absorbs light [#Loaiza2025]_. A quantum computer estimates :math:`C(t)` with a `Hadamard test
+# <https://en.wikipedia.org/wiki/Hadamard_test>`__, at the times :math:`t_k = k\tau` for
+# :math:`k = 1, \dots, k_{\max}`. The time evolution is a product formula of the fragments of
+# :math:`H` in Christiansen form, with :math:`r` Trotter steps per time step [#Malpathak2026]_.
 # The theory behind this algorithm is not unlike that of other spectroscopy applications,
 # which we explain in detail in our demo on :doc:`X-ray absorption spectroscopy
 # <demos/tutorial_xas>`.
