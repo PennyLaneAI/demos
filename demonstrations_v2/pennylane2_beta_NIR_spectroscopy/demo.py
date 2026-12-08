@@ -278,9 +278,10 @@ print(qp.estimate(circuit, target=gate_set)())
 # A thorough analysis
 # -------------------
 #
-# Now, for a more complete analysis of the resources, we compile the circuit down to Clifford+T and
-# then to `Pauli-based computation <https://pennylane.ai/compilation/pauli-based-computation>`__
-# (PBC), whose instructions are Pauli product rotations (PPRs) and measurements (PPMs). PBC suits
+# Now, for a more complete analysis of the resources, we compile the circuit down to
+# `(Clifford + T) <https://pennylane.ai/compilation/clifford-t-gate-set>`__ and then to
+# `Pauli-based computation <https://pennylane.ai/compilation/pauli-based-computation>`__ (PBC),
+# whose instructions are Pauli product rotations (PPRs) and measurements (PPMs). PBC suits
 # surface-code architectures based on lattice surgery, where multi-qubit Pauli measurements are the
 # native operations [#Litinski2019]_.
 #
@@ -379,18 +380,16 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 # Conclusion
 # ----------
 #
-# Can we use PennyLane2 to go from a published algorithm to exact fault-tolerant resource counts,
-# for over a billion operations, in seconds? Yes. We wrote the NIRS algorithm of
-# [#Loaiza2025]_ and [#Malpathak2026]_ for HC\ :sub:`2`\ N\ :sub:`3` as three high-level
-# operations, estimated its Clifford+T cost, and compiled it to over a billion Pauli-based
-# instructions, with its resources analyzed along the way. The whole compilation takes about
-# half a minute.
+# In this demo, we used PennyLane2 to implement an algorithm for near-infrared spectroscopy with
+# just three high-level quantum operators. We were able to estimate its resources in the
+# (Clifford + T) gate set without incurring the full cost of compilation, and after that, compile
+# the circuit all the way to Pauli-based computation, at the scale of over one billion low-level
+# instructions. With PennyLane2, all of this was done in just *seconds*.
 #
-# To learn more, see the PennyLane2 documentation, including the guide for users
-# `coming from PennyLane Classic
-# <https://docs.pennylane.ai/en/latest/introduction/coming_from_classic.html>`__, and the
-# :doc:`resource estimation demo for spectroscopy
-# <demos/tutorial_resource_estimation_spectroscopy>`.
+# To learn more about PennyLane2, check out our `documentation
+# <https://docs.pennylane.ai/en/latest/>`__ for the recent beta release, and if you're coming from
+# PennyLane v0.45 or earlier, read our migration guide on `Coming from Classic
+# <https://docs.pennylane.ai/en/latest/introduction/coming_from_classic.html>`__.
 #
 # References
 # ----------
