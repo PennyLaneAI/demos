@@ -286,33 +286,36 @@ print(qp.estimate(circuit, target=gate_set)())
 # A thorough analysis
 # -------------------
 #
-# The estimate counts :math:`R_Z` rotations, but does not synthesize them. To get exact counts, we
-# compile the circuit all the way to `Pauli-based computation
-# <https://pennylane.ai/compilation/pauli-based-computation>`__ (PBC), whose instructions are
-# Pauli product rotations (PPRs) and measurements (PPMs). PBC suits surface-code architectures
-# based on lattice surgery, where multi-qubit Pauli measurements are the native operations
-# [#Litinski2019]_.
+# Now, for a more complete analysis of the resources, we compile the circuit down to Clifford+T and
+# then to `Pauli-based computation <https://pennylane.ai/compilation/pauli-based-computation>`__
+# (PBC), whose instructions are Pauli product rotations (PPRs) and measurements (PPMs). PBC suits
+# surface-code architectures based on lattice surgery, where multi-qubit Pauli measurements are the
+# native operations [#Litinski2019]_.
 #
-# A `CompilePipeline
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CompilePipeline.html>`__ chains the
-# compilation passes:
+# We use a `CompilePipeline
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CompilePipeline.html>`__ to chain
+# compilation passes together:
 #
-# #. ``decompose`` breaks the circuit down into our gate set. Unlike the estimate, we fix the rule
-#    for ``SelectPauliRot`` by its name: by our weights, its default decomposition into
-#    :math:`R_Z` rotations is cheaper than our phase gradient rule.
-# #. Catalyst's ``symbol-dce`` pass removes the decomposition rules that were not used, some of
-#    which contain controlled rotations that the next pass cannot handle.
+# #. `decompose() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ takes
+#    our gate set with its weighted costs, and searches through the registered rules to find the
+#    cheapest decomposition. With the ``fixed_decomps`` keyword argument, we enforce that our phase
+#    gradient rule is used for ``SelectPauliRot``.
+# #. `symbol-dce <https://mlir.llvm.org/docs/Passes/#-symbol-dce>`__ removes the decomposition rules
+#    that were not used, some of which contain controlled rotations that the next pass cannot
+#    handle.
 # #. `gridsynth() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.gridsynth.html>`__
-#    synthesizes each :math:`R_Z` rotation to accuracy :math:`\epsilon` with :math:`\pi/8` and
-#    Clifford PPRs.
+#    synthesizes each :math:`R_Z` rotation to accuracy :math:`\epsilon`, directly as :math:`\pi/8`
+#    and Clifford PPRs (``ppr_basis=True``).
 # #. `to_ppr() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.to_ppr.html>`__
-#    converts the remaining gates into PPRs, and `ppr_to_ppm()
-#    <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.ppr_to_ppm.html>`__
+#    converts the remaining gates into PPRs.
+# #. `ppr_to_ppm() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.ppr_to_ppm.html>`__
 #    replaces every PPR with PPMs.
 
-decompose = qp.decompose(gate_set=gate_set, fixed_decomps={qp.SelectPauliRot: spr_rule.name})
 pipeline = qp.CompilePipeline(
-    decompose,
+    qp.decompose(
+        gate_set=gate_set,
+        fixed_decomps={qp.SelectPauliRot: spr_rule.name},
+    ),
     qp.transform(pass_name="symbol-dce"),
     qp.gridsynth(epsilon=epsilon, method="mixed", ppr_basis=True),
     qp.transforms.to_ppr,
@@ -322,7 +325,7 @@ pipeline = qp.CompilePipeline(
 ######################################################################
 # `analyze() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.analyze.html>`__ reports the
 # resources of the compiled circuit at the levels we ask for: before any pass (``0``), after
-# ``gridsynth`` (``3``) and after ``ppr_to_ppm`` (``5``). Every pass up to each level is applied.
+# ``gridsynth`` (``3``) and after ``ppr_to_ppm`` (``5``).
 
 print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 
