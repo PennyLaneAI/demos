@@ -1,6 +1,6 @@
 r"""
-Compiling near-infrared spectroscopy with the PennyLane2 beta
-=============================================================
+Using PennyLane2 to compile near-infrared spectroscopy
+======================================================
 
 .. note::
 
@@ -83,8 +83,10 @@ epsilon = 1e-10  # accuracy of each rotation
 # The initial state is a superposition of a few basis states,
 # described by indices and their respective coefficients.
 
-import pennylane2 as qp
+import time
+
 import numpy as np
+import pennylane2 as qp
 
 ham_data = np.load("nirs_data/hc2n3_hamiltonian.npz")
 hamiltonian = qp.CGFHamiltonian(
@@ -154,8 +156,8 @@ registers = qp.registers(
 ######################################################################
 # We now write the circuit as a QNode and compile it with `qjit()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.qjit.html>`__. With
-# ``enable_aot_compilation=False``, compilation is delayed until the QNode is called, so we can
-# still apply transforms before then.
+# ``enable_aot_compilation=False``, the program is not compiled in full ahead of time, so the
+# resource estimation and analysis below only run the compilation passes they need.
 
 num_wires = sum(len(wires) for wires in registers.values())
 
@@ -239,13 +241,19 @@ gate_set = (
 # efficient registered rule for every operator with respect to the weighted gate set, and compounds
 # the resources without the computational cost of decomposing the operators.
 
-print(qp.estimate(circuit, target=gate_set)())
+t1 = time.time()
+resources = qp.estimate(circuit, target=gate_set)()
+t2 = time.time()
+
+print(f"Processing time: {t2 - t1:.3g} seconds")
+print(resources)
 
 ######################################################################
 # .. rst-class:: sphx-glr-script-out
 #
 #   .. code-block:: none
 #
+#     Processing time: 4.41 seconds
 #     Device: null.qubit
 #     Device wires: 176
 #     Shots: Shots(total=None)
@@ -272,9 +280,10 @@ print(qp.estimate(circuit, target=gate_set)())
 #     Circuit Depth: Not computed
 
 ######################################################################
-# Most of the cost is in the :math:`R_Z` rotations of the time evolution: about
-# :math:`5.2 \times 10^6` of them, each worth about 50 :math:`T` gates at our accuracy
-# [#Malpathak2026]_. That amounts to roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
+# In just a few seconds, we have the resources of a circuit with over 20 million operations. Most of
+# the cost is in the :math:`R_Z` rotations of the time evolution: about :math:`5.2 \times 10^6` of
+# them, each worth about 50 :math:`T` gates at our accuracy [#Malpathak2026]_. That amounts to
+# roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
 #
 # A thorough analysis
 # -------------------
