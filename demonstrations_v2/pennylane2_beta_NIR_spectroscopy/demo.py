@@ -50,8 +50,9 @@ compiling and analyzing algorithms at this scale fast.
 # is the vibrational Hamiltonian of the molecule and :math:`|\psi\rangle` the state created when it
 # absorbs light [#Loaiza2025]_. A quantum computer estimates :math:`C(t)` with a `Hadamard test
 # <https://en.wikipedia.org/wiki/Hadamard_test>`__, at the times :math:`t_k = k\tau` for
-# :math:`k = 1, \dots, k_{\max}`. The time evolution is a product formula of the fragments of
-# :math:`H` in Christiansen form, with :math:`r` Trotter steps per time step [#Malpathak2026]_.
+# :math:`k = 1, \dots, k_{\max}`. In this algorithm, the time evolution is performed using a
+# second-order Trotter product formula applied to the fragments of :math:`H` in Christiansen form,
+# with :math:`r` Trotter steps per time step [#Malpathak2026]_.
 # The theory behind this algorithm is not unlike that of other spectroscopy applications,
 # which we explain in detail in our demo on :doc:`X-ray absorption spectroscopy
 # <demos/tutorial_xas>`.
@@ -69,8 +70,9 @@ epsilon = 1e-10  # accuracy of each rotation
 ######################################################################
 # Loading the molecule
 # --------------------
-# We study azidoacetylene (HC\ :sub:`2`\ N\ :sub:`3`), which is the molecule [#Loaiza2025]_ uses to
-# motivate NIR-based chemical detection.
+# We choose azidoacetylene (HC\ :sub:`2`\ N\ :sub:`3`) as the representative chemical system: this
+# is a benchmark molecule whose NIR spectrum can be challenging to calculate with classical
+# computing methods [#Loaiza2025]_.
 # The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state are stored as NumPy arrays.
 # These were computed classically.
 #
@@ -80,8 +82,9 @@ epsilon = 1e-10  # accuracy of each rotation
 # PennyLane2 provides a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
 # which holds the tensors that define the fragments.
-# The initial state is a superposition of a few basis states,
-# described by indices and their respective coefficients.
+# The initial state is a superposition of several computational basis states with their respective
+# coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
+# occupation-number index.
 
 import time
 
