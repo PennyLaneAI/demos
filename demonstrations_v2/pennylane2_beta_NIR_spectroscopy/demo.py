@@ -1,6 +1,6 @@
 r"""
-Using PennyLane2 to compile near-infrared spectroscopy
-======================================================
+Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
+======================================================================
 
 .. note::
 
@@ -70,9 +70,9 @@ epsilon = 1e-10  # accuracy of each rotation
 ######################################################################
 # Loading the molecule
 # --------------------
-# We choose azidoacetylene (HC\ :sub:`2`\ N\ :sub:`3`) as the representative chemical system: this
-# is a benchmark molecule whose NIR spectrum can be challenging to calculate with classical
-# computing methods [#Loaiza2025]_.
+# In this demo, we choose azidoacetylene (HC\ :sub:`2`\ N\ :sub:`3`) as the representative chemical
+# system to study: this is a benchmark molecule whose NIR spectrum can be challenging to calculate
+# with classical computing methods [#Loaiza2025]_.
 # The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state are stored as NumPy arrays.
 # These were computed classically.
 #
@@ -81,7 +81,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # [#Cohn2021]_ [#Oumarou2024]_.
 # PennyLane2 provides a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
-# which holds the tensors that define the fragments.
+# class which holds the tensors that define the fragments.
 # The initial state is a superposition of several computational basis states with their respective
 # coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
 # occupation-number index.
@@ -128,16 +128,16 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 #   the time evolution, controlled on the Hadamard-test qubit with `ctrl()
 #   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.ctrl.html>`__.
 #
-# A helper, `PhaseGradientStatePrep
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.PhaseGradientStatePrep.html>`__, also
-# prepares a phase gradient state. The decomposition of the state preparation uses it to apply its
-# rotations with cheap arithmetic (see the :doc:`phase gradient demo
+# Additionally, `PhaseGradientStatePrep
+# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.PhaseGradientStatePrep.html>`__
+# prepares a phase gradient state on a subset of wires. The decomposition of the state preparation
+# uses it to apply its rotations with cheap arithmetic (see the :doc:`phase gradient demo
 # <demos/efficient_rotations_with_phase_gradient_states>`).
 #
-# Each component needs its own wires. `required_register_sizes()
+# Each component needs its own wires. The `required_register_sizes()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html#pennylane2.SumOfSlatersPrep.required_register_sizes>`__
-# tells us how many auxiliary wires the state preparation needs, and the phase gradient registers
-# need one qubit per bit of precision in the rotation angles. `registers()
+# method tells us how many auxiliary wires the state preparation needs, and the phase gradient
+# registers need one qubit per bit of precision in the rotation angles. `registers()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.registers.html>`__ assigns wires to every
 # register.
 
@@ -207,7 +207,8 @@ def circuit():
 # prepares the phase gradient state itself.
 
 decomps = qp.decomposition_rules
-pg_wires = {name: registers[name] for name in ("angle_wires", "phase_grad_wires", "work_wires")}
+pg_names = ("angle_wires", "phase_grad_wires", "work_wires")
+pg_wires = {name: registers[name] for name in pg_names}
 
 spr_rule = decomps.make_selectpaulirot_to_phase_gradient_decomp(**pg_wires)
 spr_rule.name = "nirs_spr_phase_gradient"
@@ -242,7 +243,8 @@ gate_set = (
 # The `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__
 # function provides a resource projection by querying the decomposition system: it selects the most
 # efficient registered rule for every operator with respect to the weighted gate set, and compounds
-# the resources without the computational cost of decomposing the operators.
+# the resources without the cost of _actually_ decomposing the operators and doing operator
+# replacement.
 
 t1 = time.time()
 resources = qp.estimate(circuit, target=gate_set)()
@@ -293,8 +295,8 @@ print(resources)
 #
 # Now, for a more complete analysis of the resources, we compile the circuit down to
 # `(Clifford + T) <https://pennylane.ai/compilation/clifford-t-gate-set>`__ and then to
-# `Pauli-based computation <https://pennylane.ai/compilation/pauli-based-computation>`__ (PBC),
-# whose instructions are Pauli product rotations (PPRs) and measurements (PPMs). PBC suits
+# `Pauli-based computation <https://pennylane.ai/compilation/pauli-based-computation>`__ (PBC)
+# instructions: Pauli product rotations (PPRs) and measurements (PPMs). PBC suits
 # surface-code architectures based on lattice surgery, where multi-qubit Pauli measurements are the
 # native operations [#Litinski2019]_.
 #
