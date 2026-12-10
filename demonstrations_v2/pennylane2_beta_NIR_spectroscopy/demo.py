@@ -21,24 +21,22 @@ Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
     that the demo runs and its outputs match.
 
 The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever
-before: take your meaningful quantum algorithms from inspiration to implementation.
-Fault-tolerant quantum algorithms are a topic of much research, and often times the published
-result includes an estimate of an algorithm's quantum resources, but not necessarily an end-to-end
-software implementation.
-With PennyLane2, why not do both at once?
+before: take your meaningful quantum algorithms from inspiration to implementation. Fault-tolerant
+quantum algorithms are a topic of much research, and often times the published result includes an
+*estimate* of an algorithm's quantum resources, but not necessarily an end-to-end software
+implementation, which can provide a more accurate resource profile and a route to execution. With
+PennyLane2, why not do both at once?
+
+`PennyLane2 <https://docs.pennylane.ai/en/latest/>`__ runs every program through a single
+compilation pipeline, powered by `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is
+what makes estimating, compiling and analyzing algorithms at the FTQC scale fast.
 
 In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy
-[#Loaiza2025]_. By the end of this tutorial, we will have
-
-* written the full circuit with three high-level PennyLane2 operations,
-* estimated its cost in Clifford gates, :math:`T` gates and :math:`R_Z` rotations, and
-* compiled it to `Pauli-based computation
-  <https://pennylane.ai/compilation/pauli-based-computation>`__,
-  with its resources analyzed after each compilation pass is applied.
-
-PennyLane2 runs every program through a single compilation pipeline, powered by
-`Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is what makes estimating,
-compiling and analyzing algorithms at this scale fast.
+[#Loaiza2025]_. By the end of this tutorial, we will have written the full circuit with three
+high-level PennyLane2 operations, estimated its cost in Clifford gates, :math:`T` gates and
+:math:`R_Z` rotations, and compiled it to `Pauli-based computation
+<https://pennylane.ai/compilation/pauli-based-computation>`__, with its resources analyzed
+throughout the compilation pipeline.
 """
 
 ######################################################################
@@ -47,15 +45,17 @@ compiling and analyzing algorithms at this scale fast.
 #
 # The near-infrared spectrum of a molecule is described by the Fourier transform of the
 # time-correlation function :math:`C(t) = \langle \psi | e^{-iHt} | \psi \rangle`, where :math:`H`
-# is the vibrational Hamiltonian of the molecule and :math:`|\psi\rangle` the state created when it
-# absorbs light [#Loaiza2025]_. A quantum computer estimates :math:`C(t)` with a `Hadamard test
+# is the Hamiltonian of the molecule and :math:`|\psi\rangle` the state created when it absorbs
+# light [#Loaiza2025]_. A quantum computer estimates :math:`C(t)` with a `Hadamard test
 # <https://en.wikipedia.org/wiki/Hadamard_test>`__, at the times :math:`t_k = k\tau` for
 # :math:`k = 1, \dots, k_{\max}`. In this algorithm, the time evolution is performed using a
-# second-order Trotter product formula applied to the fragments of :math:`H` in Christiansen form,
-# with :math:`r` Trotter steps per time step [#Malpathak2026]_.
-# The theory behind this algorithm is not unlike that of other spectroscopy applications,
-# which we explain in detail in our demo on :doc:`X-ray absorption spectroscopy
-# <demos/tutorial_xas>`.
+# second-order Trotter product formula applied to the fragments of :math:`H`, with :math:`r` Trotter
+# steps per time step [#Malpathak2026]_. The theory behind this algorithm is not unlike that of
+# other spectroscopy applications, which we explain in detail in our demo on :doc:`X-ray absorption
+# spectroscopy (XAS) <demos/tutorial_xas>`. The main difference is that XAS probes electronic
+# transitions, whereas NIR spectroscopy probes molecular vibrations. Here, :math:`H` is a
+# vibrational Hamiltonian describing the motion of the nuclei, which we write in the Christiansen
+# form [#Malpathak2026]_.
 #
 # We follow from [#Malpathak2026]_ with :math:`\tau = 250` atomic units, :math:`k_{\max} = 300` and
 # :math:`r = 2`, and synthesize every rotation to an accuracy of :math:`\epsilon = 10^{-10}`. The
