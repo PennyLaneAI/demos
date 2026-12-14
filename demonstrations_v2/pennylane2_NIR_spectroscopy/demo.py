@@ -20,9 +20,6 @@ Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
     TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
     that the demo runs and its outputs match.
 
-    TODO: Provide links to the data files loaded in this demo (``hc2n3_hamiltonian.npz`` and
-    ``hc2n3_state.npz``).
-
     TODO: The PennyLane2 beta blog post link is the expected URL; the post goes live on
     2026-12-16. Verify the link once it is published.
 
@@ -91,20 +88,25 @@ epsilon = 1e-10  # accuracy of each rotation
 # The initial state is a superposition of several computational basis states with their respective
 # coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
 # occupation-number index.
+#
+# To run this demo yourself, download the
+# :download:`Hamiltonian </_static/demonstration_assets/pennylane2_NIR_spectroscopy/hc2n3_hamiltonian.npz>`
+# and :download:`initial state </_static/demonstration_assets/pennylane2_NIR_spectroscopy/hc2n3_state.npz>`
+# data files to your working directory.
 
 import time
 
 import numpy as np
 import pennylane2 as qp
 
-ham_data = np.load("nirs_data/hc2n3_hamiltonian.npz")
+ham_data = np.load("hc2n3_hamiltonian.npz")
 hamiltonian = qp.CGFHamiltonian(
     core_tensors=ham_data["core_tensors"],
     leaf_tensors=ham_data["leaf_tensors"],
     nuc_constant=ham_data["nuc_constant"].item(),
 )
 
-state_data = np.load("nirs_data/hc2n3_state.npz")
+state_data = np.load("hc2n3_state.npz")
 coefficients = state_data["coefficients"]
 indices = tuple(int(i) for i in state_data["indices"])
 num_qubits = state_data["num_qubits"].item()
