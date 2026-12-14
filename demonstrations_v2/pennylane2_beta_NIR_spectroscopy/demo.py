@@ -20,6 +20,9 @@ Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
     TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
     that the demo runs and its outputs match.
 
+    TODO: Provide links to the data files loaded in this demo (``hc2n3_hamiltonian.npz`` and
+    ``hc2n3_state.npz``).
+
 The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever
 before: take your meaningful quantum algorithms from inspiration to implementation. Fault-tolerant
 quantum algorithms are a topic of much research, and often times the published result includes an
