@@ -88,7 +88,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # The initial state is a superposition of several computational basis states with their respective
 # coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
 # occupation-number index. To run this demo yourself, download the input data `here
-# <https://github.com/PennyLaneAI/demos/tree/master/_static/demonstration_assets/pennylane2_NIR_spectroscopy>`__
+# <https://github.com/PennyLaneAI/demos/tree/master/demonstrations_v2/pennylane2_NIR_spectroscopy/nirs_data>`__
 # and place the files in your working directory.
 
 import time
