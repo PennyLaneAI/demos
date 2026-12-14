@@ -145,10 +145,10 @@ and using that for training instead. That is what we will do in the rest of this
 # from a user-given target Hamiltonian in an automated way. 
 # For those who want to check its inner workings,
 # you can find the code here:
-# :download:`barren_gadgets.py </_static/demonstration_assets/barren_gadgets/barren_gadgets.py>`.
+# `barren_gadgets.py </_static/demonstration_assets/barren_gadgets/barren_gadgets.py>`__.
 # The functions ``get_parameter_shape``, ``generate_random_gate_sequence``, and
 # ``build_ansatz`` (for the details:
-# :download:`layered_ansatz.py <../_static/demonstration_assets/barren_gadgets/layered_ansatz.py>` 
+# `layered_ansatz.py <../_static/demonstration_assets/barren_gadgets/layered_ansatz.py>`__
 # ) are there to build the parameterized quantum circuit we use in this demo.
 # The first computes the shape of the array of trainable parameters that the 
 # circuit will need. The second generates a random sequence of Pauli rotations

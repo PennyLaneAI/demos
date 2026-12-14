@@ -181,8 +181,8 @@ def circuit(param, H):
 # The values of these Y-rotations can be found by minimizing the ground state energy as outlined in
 # :doc:`demos/tutorial_vqe`. In this tutorial, we load pre-optimized rotations and focus on
 # comparing the speed of evaluating the potential energy surface with sequential and parallel
-# evaluation. These parameters can be downloaded by clicking :download:`here
-# <../_static/demonstration_assets/vqe_parallel/RY_params.npy>`.
+# evaluation. These parameters can be downloaded by clicking `here
+# <../_static/demonstration_assets/vqe_parallel/RY_params.npy>`__.
 
 params = np.load("vqe_parallel/RY_params.npy")
 
