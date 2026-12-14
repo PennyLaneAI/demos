@@ -22,7 +22,11 @@
   "previewImages": [
     {
       "type": "thumbnail",
-      "uri": "/_static/demo_thumbnails/regular_demo_thumbnails/thumbnail_placeholder.png"
+      "uri": "/_static/demo_thumbnails/regular_demo_thumbnails/thumbnail_nir_spectroscopy_pennylane2.png"
+    },
+    {
+      "type": "large_thumbnail",
+      "uri": "/_static/demo_thumbnails/large_demo_thumbnails/thumbnail_large_nir_spectroscopy_pennylane2.png"
     }
   ],
   "seoDescription": "Implement a quantum algorithm for near-infrared spectroscopy and compile a billion-operation fault-tolerant circuit in seconds with PennyLane2.",
