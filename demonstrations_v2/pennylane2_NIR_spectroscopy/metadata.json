@@ -1,5 +1,5 @@
 {
-  "title": "Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits",
+  "title": "Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits",
   "authors": [
     {
       "username": "ANT0N"
@@ -29,7 +29,7 @@
       "uri": "/_static/demo_thumbnails/large_demo_thumbnails/thumbnail_large_nir_spectroscopy_pennylane2.png"
     }
   ],
-  "seoDescription": "Use PennyLane2 to build a 176-qubit near-infrared spectroscopy circuit, estimate its Clifford+T cost, and compile it to over a billion Pauli-based operations.",
+  "seoDescription": "Use PennyLane 2 to build a 176-qubit near-infrared spectroscopy circuit, estimate its Clifford+T cost, and compile it to over a billion Pauli-based operations.",
   "doi": "",
   "references": [
     {

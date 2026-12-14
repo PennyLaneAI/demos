@@ -1,6 +1,6 @@
 r"""
-Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
-======================================================================
+Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
+=======================================================================
 
 .. note::
 
@@ -9,34 +9,34 @@ Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
 
 .. warning::
 
-    TODO: Link to the PennyLane2 documentation here (URLs TBD). This demo is not executed when
+    TODO: Link to the PennyLane 2 documentation here (URLs TBD). This demo is not executed when
     the website is built. The outputs shown were generated with the development versions of
     PennyLane and Catalyst; update them to the open beta release versions.
 
     TODO: The documentation links in this demo are hardcoded and point to
-    ``docs.pennylane.ai/en/latest``, since the PennyLane2 documentation URLs are not final yet.
+    ``docs.pennylane.ai/en/latest``, since the PennyLane 2 documentation URLs are not final yet.
     Verify every link manually before publishing.
 
     TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
     that the demo runs and its outputs match.
 
-    TODO: The PennyLane2 beta blog post link is the expected URL; the post goes live on
+    TODO: The PennyLane 2 beta blog post link is the expected URL; the post goes live on
     2026-12-16. Verify the link once it is published.
 
-The `PennyLane2 beta <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ is out,
+The `PennyLane 2 beta <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ is out,
 and it's here to do something better than ever before: take your meaningful quantum algorithms
 from inspiration to implementation. Fault-tolerant quantum algorithms are a topic of much research,
 and often times the published result includes an *estimate* of an algorithm's quantum resources,
 but not necessarily an end-to-end software implementation, which can provide a more accurate
-resource profile and a route to execution. With PennyLane2, why not do both at once?
+resource profile and a route to execution. With PennyLane 2, why not do both at once?
 
-`PennyLane2 <https://docs.pennylane.ai/en/latest/>`__ runs every program through a single
+`PennyLane 2 <https://docs.pennylane.ai/en/latest/>`__ runs every program through a single
 compilation pipeline, powered by `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is
 what makes estimating, compiling and analyzing algorithms at the FTQC scale fast.
 
 In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy
 [#Loaiza2025]_. By the end of this tutorial, we will have written the full circuit with three
-high-level PennyLane2 operations, estimated its cost in Clifford gates, :math:`T` gates and
+high-level PennyLane 2 operations, estimated its cost in Clifford gates, :math:`T` gates and
 :math:`R_Z` rotations, and compiled it to `Pauli-based computation
 <https://pennylane.ai/compilation/pauli-based-computation>`__, with its resources analyzed
 throughout the compilation pipeline.
@@ -82,7 +82,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF),
 # which is quite similar to the Compressed Double Factorization (CDF) technique
 # [#Cohn2021]_ [#Oumarou2024]_.
-# PennyLane2 provides a
+# PennyLane 2 provides a
 # `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
 # class which holds the tensors that define the fragments.
 # The initial state is a superposition of several computational basis states with their respective
@@ -195,7 +195,7 @@ def circuit():
 
 ######################################################################
 # A critical step in compiling a quantum algorithm is decomposing its operations into a lower-level
-# gate set. PennyLane2 allows individual operators to register several decomposition rules,
+# gate set. PennyLane 2 allows individual operators to register several decomposition rules,
 # alongside compact descriptions of their resources. The `decompose()
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ transform takes a
 # target gate set with weighted costs, and searches through the registered rules to find the
@@ -398,13 +398,13 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 # Conclusion
 # ----------
 #
-# In this demo, we used PennyLane2 to implement an algorithm for near-infrared spectroscopy with
+# In this demo, we used PennyLane 2 to implement an algorithm for near-infrared spectroscopy with
 # just three high-level quantum operators. We were able to estimate its resources in the
 # (Clifford + T) gate set without incurring the full cost of compilation, and after that, compile
 # the circuit all the way to Pauli-based computation, at the scale of over one billion low-level
-# instructions. With PennyLane2, all of this was done in just *seconds*.
+# instructions. With PennyLane 2, all of this was done in just *seconds*.
 #
-# To learn more about PennyLane2, check out our `documentation
+# To learn more about PennyLane 2, check out our `documentation
 # <https://docs.pennylane.ai/en/latest/>`__ for the recent beta release, and if you're coming from
 # PennyLane v0.45 or earlier, read our migration guide on `Coming from Classic
 # <https://docs.pennylane.ai/en/latest/introduction/coming_from_classic.html>`__.
