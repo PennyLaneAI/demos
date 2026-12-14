@@ -281,7 +281,6 @@ print(resources)
 #     Measurement processes:
 #     - expval(PauliX): 1
 #     - expval(PauliY): 1
-#     Total wires: 176
 #     Circuit Depth: Not computed
 
 ######################################################################
@@ -379,7 +378,6 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     Measurement processes:     |
 #     - expval(PauliX)           |        1 |        1 |        1
 #     - expval(PauliY)           |        1 |        1 |        1
-#     Total wires                |      176 |      176 | 3.079E+8
 #     PBC Depths:                |
 #     - Any commuting depth      |        - | 2.647E+8 | 8.569E+8
 #     - Qubit disjoint depth     |        - | 2.647E+8 | 8.687E+8
