@@ -23,12 +23,15 @@ Using PennyLane2 to compile near-infrared spectroscopy with 176 qubits
     TODO: Provide links to the data files loaded in this demo (``hc2n3_hamiltonian.npz`` and
     ``hc2n3_state.npz``).
 
-The PennyLane2 beta is out (TODO: link to blog?), and it's here to do something better than ever
-before: take your meaningful quantum algorithms from inspiration to implementation. Fault-tolerant
-quantum algorithms are a topic of much research, and often times the published result includes an
-*estimate* of an algorithm's quantum resources, but not necessarily an end-to-end software
-implementation, which can provide a more accurate resource profile and a route to execution. With
-PennyLane2, why not do both at once?
+    TODO: The PennyLane2 beta blog post link is the expected URL; the post goes live on
+    2026-12-16. Verify the link once it is published.
+
+The `PennyLane2 beta <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ is out,
+and it's here to do something better than ever before: take your meaningful quantum algorithms
+from inspiration to implementation. Fault-tolerant quantum algorithms are a topic of much research,
+and often times the published result includes an *estimate* of an algorithm's quantum resources,
+but not necessarily an end-to-end software implementation, which can provide a more accurate
+resource profile and a route to execution. With PennyLane2, why not do both at once?
 
 `PennyLane2 <https://docs.pennylane.ai/en/latest/>`__ runs every program through a single
 compilation pipeline, powered by `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is
