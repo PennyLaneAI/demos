@@ -8,7 +8,7 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
       with:
     | ``pip install --pre pennylane2``
 
-`PennyLane 2 (v2.0.0b1) <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
+`PennyLane 2 <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
 just been launched in open beta, and it's here to do something better than ever before: take your
 meaningful quantum algorithms from inspiration to an end-to-end implementation. Fault-tolerant
 quantum algorithms are a topic of much research, and often times the published result includes an
@@ -60,10 +60,14 @@ epsilon = 1e-10  # accuracy of each rotation
 # Loading the molecule
 # --------------------
 # In this demo, we choose azidoacetylene (HC\ :sub:`2`\ N\ :sub:`3`) as the representative chemical
-# system to study: this is a benchmark molecule whose NIR spectrum can be challenging to calculate
+# system to study; this is a benchmark molecule whose NIR spectrum can be challenging to calculate
 # with classical computing methods [#Loaiza2025]_.
-# The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3` and its initial state are stored as NumPy arrays.
-# These were computed classically.
+# The Hamiltonian of HC\ :sub:`2`\ N\ :sub:`3`
+# (`hc2n3_hamiltonian.npz <../_static/demonstration_assets/pennylane2_NIR_spectroscopy/hc2n3_hamiltonian.npz>`__)
+# and its initial state
+# (`hc2n3_state.npz <../_static/demonstration_assets/pennylane2_NIR_spectroscopy/hc2n3_state.npz>`__)
+# were pre-computed classically. To run this demo, click on the links provided to download
+# both data files (stored as NumPy arrays) and place them in your working directory.
 #
 # The Hamiltonian is split into fragments with Christiansen Greedy Fragmentation (CGF),
 # which is quite similar to the Compressed Double Factorization (CDF) technique
@@ -73,11 +77,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # class which holds the tensors that define the fragments.
 # The initial state is a superposition of several computational basis states with their respective
 # coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
-# occupation-number index. To run this demo yourself, download the Hamiltonian data
-# `hc2n3_hamiltonian.npz <../_static/demonstration_assets/pennylane2_NIR_spectroscopy/hc2n3_hamiltonian.npz>`__
-# and the initial state data
-# `hc2n3_state.npz <../_static/demonstration_assets/pennylane2_NIR_spectroscopy/hc2n3_state.npz>`__,
-# and place the files in your working directory.
+# occupation-number index.
 
 import time
 
@@ -124,15 +124,16 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 # Additionally, `PhaseGradientStatePrep
 # <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.PhaseGradientStatePrep.html>`__
 # prepares a phase gradient state on a subset of wires. The decomposition of the state preparation
-# uses it to apply its rotations with cheap arithmetic (see the :doc:`phase gradient demo
-# <demos/efficient_rotations_with_phase_gradient_states>`).
+# uses it to apply its rotations with cheap arithmetic (see our :doc:`demo on phase gradients
+# <demos/efficient_rotations_with_phase_gradient_states>` for more information).
 #
 # Each component needs its own wires. The `required_register_sizes()
 # <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.SumOfSlatersPrep.html#pennylane2.SumOfSlatersPrep.required_register_sizes>`__
-# method tells us how many auxiliary wires the state preparation needs, and the phase gradient
-# registers need one qubit per bit of precision in the rotation angles. `registers()
-# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.registers.html>`__ assigns wires to
-# every register.
+# method of ``SumOfSlatersPrep`` tells us how many auxiliary wires the state preparation needs, and
+# the phase gradient registers need one qubit per bit of precision in the rotation angles. We can
+# collect every register size with `registers()
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.registers.html>`__, which takes care
+# of exact wire labels.
 
 precision = qp.math.ceil_log2(1 / epsilon)
 sos_sizes = qp.SumOfSlatersPrep.required_register_sizes(indices, num_qubits)
@@ -152,7 +153,7 @@ registers = qp.registers(
 ######################################################################
 # We now write the circuit as a QNode and compile it with `qjit()
 # <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.qjit.html>`__. With
-# ``enable_aot_compilation=False``, the program is not compiled in full ahead of time, so the
+# ``enable_aot_compilation=False``, the program is not compiled in full ahead-of-time, so the
 # resource estimation and analysis below only run the compilation passes they need.
 
 num_wires = sum(len(wires) for wires in registers.values())
@@ -219,8 +220,7 @@ qp.add_decomps(qp.PhaseGradientStatePrep, pgsp_rule)
 #
 # Before compiling in full, we'll estimate the resources to get an idea of the scale of our
 # algorithm. We'll include Clifford gates, :math:`T` gates and :math:`R_Z` rotations in our target
-# gate set, a common way to count the cost of fault-tolerant algorithms before the rotations are
-# synthesized, along with the Pauli measurements used to prepare the phase gradient state. We
+# gate set, along with the Pauli product measurements. We
 # provide our own weights to the gates included in the gate set, which the decomposition system
 # will account for during optimization.
 
@@ -237,7 +237,7 @@ gate_set = (
 # The `estimate() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.estimate.html>`__
 # function provides a resource projection by querying the decomposition system: it selects the most
 # efficient registered rule for every operator with respect to the weighted gate set, and compounds
-# the resources without the cost of _actually_ decomposing the operators and doing operator
+# the resources without the cost of *actually* decomposing the operators and doing operator
 # replacement.
 
 t1 = time.time()
@@ -280,17 +280,17 @@ print(resources)
 ######################################################################
 # In just a few seconds, we have the resources of a circuit with over 20 million operations. Most of
 # the cost is in the :math:`R_Z` rotations of the time evolution: about :math:`5.2 \times 10^6` of
-# them, each worth about 50 :math:`T` gates at our accuracy when synthesized with the mixed method
-# of ``gridsynth`` [#Kliuchnikov2023]_, as we'll see below. That amounts to roughly
-# :math:`2.6 \times 10^8` :math:`T` gates in total.
+# them, each worth approximately 50 :math:`T` gates at our desired accuracy when discretized with
+# the mixed method of ``gridsynth`` [#Kliuchnikov2023]_, as we'll see below. That amounts to
+# roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
 #
 # A thorough analysis
 # -------------------
 #
 # Now, for a more complete analysis of the resources, we compile the circuit down to
-# `(Clifford + T) <https://pennylane.ai/compilation/clifford-t-gate-set>`__ and then to
+# `Clifford + T <https://pennylane.ai/compilation/clifford-t-gate-set>`__ and then to
 # `Pauli-based computation <https://pennylane.ai/compilation/pauli-based-computation>`__ (PBC)
-# instructions: Pauli product rotations (PPRs) and measurements (PPMs). PBC suits
+# instructions: Pauli product rotations (PPRs) and measurements (PPMs). PBC instructions suit
 # surface-code architectures based on lattice surgery, where multi-qubit Pauli measurements are the
 # native operations [#Litinski2019]_.
 #
@@ -302,16 +302,16 @@ print(resources)
 #    takes our gate set with its weighted costs, and searches through the registered rules to find
 #    the cheapest decomposition. With the ``fixed_decomps`` keyword argument, we enforce that our
 #    phase gradient rule is used for ``SelectPauliRot``.
-# #. `symbol-dce <https://mlir.llvm.org/docs/Passes/#-symbol-dce>`__ removes the decomposition rules
-#    that were not used, some of which contain controlled rotations that the next pass cannot
-#    handle.
+# #. `symbol-dce <https://mlir.llvm.org/docs/Passes/#-symbol-dce>`__ removes latent decomposition
+#    rules that were not chosen by ``decompose``, some of which contain controlled rotations that
+#    the next pass cannot handle.
 # #. `gridsynth() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.gridsynth.html>`__
-#    synthesizes each :math:`R_Z` rotation to accuracy :math:`\epsilon`, directly as :math:`\pi/8`
+#    discretizes each :math:`R_Z` rotation to accuracy :math:`\epsilon`, directly as :math:`\pi/8`
 #    and Clifford PPRs (``ppr_basis=True``).
 # #. `to_ppr() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.transforms.to_ppr.html>`__
 #    converts the remaining gates into PPRs.
 # #. `ppr_to_ppm() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.transforms.ppr_to_ppm.html>`__
-#    replaces every PPR with PPMs.
+#    compiles every PPR into PPMs.
 
 pipeline = qp.CompilePipeline(
     qp.decompose(
@@ -378,25 +378,25 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     - Qubit disjoint depth     |        - | 2.647E+8 | 8.687E+8
 
 ######################################################################
-# We've left out the rows of the PPMs on 4 to 49 qubits, which come from ``SumOfSlatersPrep`` and
-# have consistent counts throughout compilation. The three high-level operations we initially wrote
+# We've left out the rows of PPMs acting on 4 to 49 wires for brevity, which account for a tiny
+# fraction of the total number of instructions. The three high-level operations we initially wrote
 # our circuit with have now become over a quarter of a billion operations after ``gridsynth``, and
-# finally over a billion PBC instructions. Every :math:`R_Z` rotation becomes about 50 :math:`\pi/8`
-# PPRs, and each of those consumes a magic state (``pbc.fabricate``), the dominant cost of
-# fault-tolerant computation [#Litinski2019]_.
+# finally over one billion PBC instructions. Every :math:`R_Z` rotation becomes about 50
+# :math:`\pi/8` PPRs, and each of those consumes a magic state (``pbc.fabricate``), the dominant
+# cost of fault-tolerant computation [#Litinski2019]_.
 #
 # Conclusion
 # ----------
 #
 # In this demo, we used PennyLane 2 to implement an algorithm for near-infrared spectroscopy with
 # just three high-level quantum operators. We were able to estimate its resources in the
-# (Clifford + T) gate set without incurring the full cost of compilation, and after that, compile
-# the circuit all the way to Pauli-based computation, at the scale of over one billion low-level
-# instructions. With PennyLane 2, all of this was done in just *seconds*.
+# Clifford + T gate set without incurring the full cost of compilation, and after that, compile
+# the circuit into over one billion Pauli-based computation instructions.
+# With PennyLane 2, all of this was done in just *seconds*.
 #
 # To learn more about PennyLane 2, check out our `documentation
 # <https://docs.pennylane.ai/en/v2.0.0b1/>`__ for the recent beta release, and if you're coming from
-# PennyLane v0.45 or earlier, read our migration guide on `Coming from Classic
+# PennyLane Classic (v0.45 or earlier), read our migration guide on `Coming from Classic
 # <https://docs.pennylane.ai/en/v2.0.0b1/introduction/coming_from_classic.html>`__.
 #
 # References
