@@ -43,6 +43,15 @@
       "url": "https://doi.org/10.1103/PRXQuantum.2.040352"
     },
     {
+      "id": "Fomichev2025",
+      "type": "article",
+      "title": "Fast simulations of X-ray absorption spectroscopy for battery materials on a quantum computer",
+      "authors": "S. Fomichev, P. A. M. Casares, J. Soni, U. Azad, A. Kunitsa, A.-C. Voigt, J. E. Mueller, J. M. Arrazola",
+      "year": "2025",
+      "journal": "arXiv",
+      "url": "https://arxiv.org/abs/2506.15784"
+    },
+    {
       "id": "Kliuchnikov2023",
       "type": "article",
       "title": "Shorter quantum circuits via single-qubit gate approximation",

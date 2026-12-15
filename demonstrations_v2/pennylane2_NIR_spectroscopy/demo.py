@@ -121,8 +121,9 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 #   applies the time evolution, controlled on the Hadamard-test qubit with `ctrl()
 #   <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.ctrl.html>`__. With
 #   ``double_phase=True``, the control qubit selects between :math:`e^{-iHt}` and
-#   :math:`e^{iHt}`, a cheaper variant of the Hadamard test that measures :math:`C(2t)` up to
-#   complex conjugation, while we keep the evolution time and Trotter steps of [#Malpathak2026]_.
+#   :math:`e^{iHt}`, a cheaper variant of the Hadamard test [#Fomichev2025]_ that measures
+#   :math:`C(2t)` up to complex conjugation, while we keep the evolution time and Trotter steps
+#   of [#Malpathak2026]_.
 #
 # Additionally, `PhaseGradientStatePrep
 # <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.PhaseGradientStatePrep.html>`__
@@ -410,6 +411,13 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     J. Cohn, M. Motta, R. M. Parrish,
 #     "Quantum Filter Diagonalization with Compressed Double-Factorized Hamiltonians".
 #     `PRX Quantum 2, 040352 (2021) <https://doi.org/10.1103/PRXQuantum.2.040352>`__.
+#
+# .. [#Fomichev2025]
+#
+#     S. Fomichev, P. A. M. Casares, J. Soni, U. Azad, A. Kunitsa, A.-C. Voigt, J. E. Mueller,
+#     J. M. Arrazola,
+#     "Fast simulations of X-ray absorption spectroscopy for battery materials on a quantum
+#     computer". `arXiv:2506.15784 <https://arxiv.org/abs/2506.15784>`__ (2025).
 #
 # .. [#Kliuchnikov2023]
 #
