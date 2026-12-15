@@ -9,13 +9,9 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
 
 .. warning::
 
-    TODO: Link to the PennyLane 2 documentation here (URLs TBD). This demo is not executed when
-    the website is built. The outputs shown were generated with the development versions of
-    PennyLane and Catalyst; update them to the open beta release versions.
-
-    TODO: The documentation links in this demo are hardcoded and point to
-    ``docs.pennylane.ai/en/latest``, since the PennyLane 2 documentation URLs are not final yet.
-    Verify every link manually before publishing.
+    TODO: This demo is not executed when the website is built. The outputs shown were generated
+    with the development versions of PennyLane and Catalyst; update them to the open beta release
+    versions.
 
     TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
     that the demo runs and its outputs match.
@@ -30,7 +26,7 @@ and often times the published result includes an *estimate* of an algorithm's qu
 but not necessarily an end-to-end software implementation, which can provide a more accurate
 resource profile and a route to execution. With PennyLane 2, why not do both at once?
 
-`PennyLane 2 <https://docs.pennylane.ai/en/latest/>`__ runs every program through a single
+`PennyLane 2 <https://docs.pennylane.ai/en/v2.0.0b1/>`__ runs every program through a single
 compilation pipeline, powered by `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is
 what makes estimating, compiling and analyzing algorithms at the FTQC scale fast.
 
@@ -83,7 +79,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # which is quite similar to the Compressed Double Factorization (CDF) technique
 # [#Cohn2021]_ [#Oumarou2024]_.
 # PennyLane 2 provides a
-# `CGFHamiltonian <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CGFHamiltonian.html>`__
+# `CGFHamiltonian <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.CGFHamiltonian.html>`__
 # class which holds the tensors that define the fragments.
 # The initial state is a superposition of several computational basis states with their respective
 # coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
@@ -129,24 +125,24 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 # components:
 #
 # * `SumOfSlatersPrep
-#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html>`__ prepares
+#   <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.SumOfSlatersPrep.html>`__ prepares
 #   the initial state :math:`|\psi\rangle`.
-# * `TrotterCGF <https://docs.pennylane.ai/en/latest/code/api/pennylane2.TrotterCGF.html>`__ applies
-#   the time evolution, controlled on the Hadamard-test qubit with `ctrl()
-#   <https://docs.pennylane.ai/en/latest/code/api/pennylane2.ctrl.html>`__.
+# * `TrotterCGF <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.TrotterCGF.html>`__
+#   applies the time evolution, controlled on the Hadamard-test qubit with `ctrl()
+#   <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.ctrl.html>`__.
 #
 # Additionally, `PhaseGradientStatePrep
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.PhaseGradientStatePrep.html>`__
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.PhaseGradientStatePrep.html>`__
 # prepares a phase gradient state on a subset of wires. The decomposition of the state preparation
 # uses it to apply its rotations with cheap arithmetic (see the :doc:`phase gradient demo
 # <demos/efficient_rotations_with_phase_gradient_states>`).
 #
 # Each component needs its own wires. The `required_register_sizes()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SumOfSlatersPrep.html#pennylane2.SumOfSlatersPrep.required_register_sizes>`__
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.SumOfSlatersPrep.html#pennylane2.SumOfSlatersPrep.required_register_sizes>`__
 # method tells us how many auxiliary wires the state preparation needs, and the phase gradient
 # registers need one qubit per bit of precision in the rotation angles. `registers()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.registers.html>`__ assigns wires to every
-# register.
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.registers.html>`__ assigns wires to
+# every register.
 
 precision = qp.math.ceil_log2(1 / epsilon)
 sos_sizes = qp.SumOfSlatersPrep.required_register_sizes(indices, num_qubits)
@@ -165,7 +161,7 @@ registers = qp.registers(
 
 ######################################################################
 # We now write the circuit as a QNode and compile it with `qjit()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.qjit.html>`__. With
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.qjit.html>`__. With
 # ``enable_aot_compilation=False``, the program is not compiled in full ahead of time, so the
 # resource estimation and analysis below only run the compilation passes they need.
 
@@ -199,18 +195,18 @@ def circuit():
 # A critical step in compiling a quantum algorithm is decomposing its operations into a lower-level
 # gate set. PennyLane 2 allows individual operators to register several decomposition rules,
 # alongside compact descriptions of their resources. The `decompose()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ transform takes a
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.decompose.html>`__ transform takes a
 # target gate set with weighted costs, and searches through the registered rules to find the
 # cheapest decomposition.
 #
 # This is where the phase gradient register comes in. We register two rules that use it:
 # `make_selectpaulirot_to_phase_gradient_decomp()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_selectpaulirot_to_phase_gradient_decomp.html>`__
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.decomposition_rules.make_selectpaulirot_to_phase_gradient_decomp.html>`__
 # implements the multiplexed rotations (`SelectPauliRot
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.SelectPauliRot.html>`__) of the state
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.SelectPauliRot.html>`__) of the state
 # preparation as additions into the phase gradient register, and
 # `make_phase_gradient_distillation_decomp()
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decomposition_rules.make_phase_gradient_distillation_decomp.html>`__
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.decomposition_rules.make_phase_gradient_distillation_decomp.html>`__
 # prepares the phase gradient state itself.
 
 decomps = qp.decomposition_rules
@@ -247,7 +243,7 @@ gate_set = (
 )
 
 ######################################################################
-# The `estimate() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.estimate.html>`__
+# The `estimate() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.estimate.html>`__
 # function provides a resource projection by querying the decomposition system: it selects the most
 # efficient registered rule for every operator with respect to the weighted gate set, and compounds
 # the resources without the cost of _actually_ decomposing the operators and doing operator
@@ -307,22 +303,22 @@ print(resources)
 # native operations [#Litinski2019]_.
 #
 # We use a `CompilePipeline
-# <https://docs.pennylane.ai/en/latest/code/api/pennylane2.CompilePipeline.html>`__ to chain
+# <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.CompilePipeline.html>`__ to chain
 # compilation passes together:
 #
-# #. `decompose() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.decompose.html>`__ takes
-#    our gate set with its weighted costs, and searches through the registered rules to find the
-#    cheapest decomposition. With the ``fixed_decomps`` keyword argument, we enforce that our phase
-#    gradient rule is used for ``SelectPauliRot``.
+# #. `decompose() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.decompose.html>`__
+#    takes our gate set with its weighted costs, and searches through the registered rules to find
+#    the cheapest decomposition. With the ``fixed_decomps`` keyword argument, we enforce that our
+#    phase gradient rule is used for ``SelectPauliRot``.
 # #. `symbol-dce <https://mlir.llvm.org/docs/Passes/#-symbol-dce>`__ removes the decomposition rules
 #    that were not used, some of which contain controlled rotations that the next pass cannot
 #    handle.
-# #. `gridsynth() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.gridsynth.html>`__
+# #. `gridsynth() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.gridsynth.html>`__
 #    synthesizes each :math:`R_Z` rotation to accuracy :math:`\epsilon`, directly as :math:`\pi/8`
 #    and Clifford PPRs (``ppr_basis=True``).
-# #. `to_ppr() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.to_ppr.html>`__
+# #. `to_ppr() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.transforms.to_ppr.html>`__
 #    converts the remaining gates into PPRs.
-# #. `ppr_to_ppm() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.transforms.ppr_to_ppm.html>`__
+# #. `ppr_to_ppm() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.transforms.ppr_to_ppm.html>`__
 #    replaces every PPR with PPMs.
 
 pipeline = qp.CompilePipeline(
@@ -337,9 +333,9 @@ pipeline = qp.CompilePipeline(
 )
 
 ######################################################################
-# The `analyze() <https://docs.pennylane.ai/en/latest/code/api/pennylane2.analyze.html>`__ function
-# reports the resources at specific levels we ask for. In this case: before any pass is applied
-# (``0``), after ``gridsynth`` (``3``), and after ``ppr_to_ppm`` (``5``).
+# The `analyze() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.analyze.html>`__
+# function reports the resources at specific levels we ask for. In this case: before any pass is
+# applied (``0``), after ``gridsynth`` (``3``), and after ``ppr_to_ppm`` (``5``).
 
 print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 
@@ -407,9 +403,9 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 # instructions. With PennyLane 2, all of this was done in just *seconds*.
 #
 # To learn more about PennyLane 2, check out our `documentation
-# <https://docs.pennylane.ai/en/latest/>`__ for the recent beta release, and if you're coming from
+# <https://docs.pennylane.ai/en/v2.0.0b1/>`__ for the recent beta release, and if you're coming from
 # PennyLane v0.45 or earlier, read our migration guide on `Coming from Classic
-# <https://docs.pennylane.ai/en/latest/introduction/coming_from_classic.html>`__.
+# <https://docs.pennylane.ai/en/v2.0.0b1/introduction/coming_from_classic.html>`__.
 #
 # References
 # ----------
