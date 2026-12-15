@@ -43,6 +43,16 @@
       "url": "https://doi.org/10.1103/PRXQuantum.2.040352"
     },
     {
+      "id": "Kliuchnikov2023",
+      "type": "article",
+      "title": "Shorter quantum circuits via single-qubit gate approximation",
+      "authors": "V. Kliuchnikov, K. Lauter, R. Minko, A. Paetznick, C. Petit",
+      "year": "2023",
+      "journal": "Quantum",
+      "doi": "10.22331/q-2023-12-18-1208",
+      "url": "https://doi.org/10.22331/q-2023-12-18-1208"
+    },
+    {
       "id": "Loaiza2025",
       "type": "preprint",
       "title": "Simulating near-infrared spectroscopy on a quantum computer for enhanced chemical detection",

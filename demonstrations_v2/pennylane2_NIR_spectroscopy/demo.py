@@ -10,9 +10,9 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
 
 `PennyLane 2 (v2.0.0b1) <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
 just been launched in open beta, and it's here to do something better than ever before: take your
-meaningful quantum algorithms from inspiration to implementation. Fault-tolerant quantum
-algorithms are a topic of much research, and often times the published result includes an
-*estimate* of an algorithm's quantum resources, but not necessarily an end-to-end software
+meaningful quantum algorithms from inspiration to an end-to-end implementation. Fault-tolerant
+quantum algorithms are a topic of much research, and often times the published result includes an
+*estimate* of an algorithm's quantum resources, but not necessarily a fully compiled software
 implementation, which can provide a more accurate resource profile and a route to execution. With
 PennyLane 2, why not do both at once?
 
@@ -280,8 +280,9 @@ print(resources)
 ######################################################################
 # In just a few seconds, we have the resources of a circuit with over 20 million operations. Most of
 # the cost is in the :math:`R_Z` rotations of the time evolution: about :math:`5.2 \times 10^6` of
-# them, each worth about 50 :math:`T` gates at our accuracy [#Malpathak2026]_. That amounts to
-# roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
+# them, each worth about 50 :math:`T` gates at our accuracy when synthesized with the mixed method
+# of ``gridsynth`` [#Kliuchnikov2023]_, as we'll see below. That amounts to roughly
+# :math:`2.6 \times 10^8` :math:`T` gates in total.
 #
 # A thorough analysis
 # -------------------
@@ -406,6 +407,12 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     J. Cohn, M. Motta, R. M. Parrish,
 #     "Quantum Filter Diagonalization with Compressed Double-Factorized Hamiltonians".
 #     `PRX Quantum 2, 040352 (2021) <https://doi.org/10.1103/PRXQuantum.2.040352>`__.
+#
+# .. [#Kliuchnikov2023]
+#
+#     V. Kliuchnikov, K. Lauter, R. Minko, A. Paetznick, C. Petit,
+#     "Shorter quantum circuits via single-qubit gate approximation".
+#     `Quantum 7, 1208 (2023) <https://doi.org/10.22331/q-2023-12-18-1208>`__.
 #
 # .. [#Loaiza2025]
 #
