@@ -167,6 +167,7 @@ def circuit():
         indices=indices,
         **{name: registers[name] for name in sos_sizes},
     )
+    qp.Hadamard(registers["hadamard"])
     qp.ctrl(
         qp.TrotterCGF(
             evolution_time=k_max * tau,
@@ -250,7 +251,7 @@ print(resources)
 #
 #   .. code-block:: none
 #
-#     Processing time: 4.41 seconds
+#     Processing time: 4.37 seconds
 #     Device: null.qubit
 #     Device wires: 176
 #     Shots: Shots(total=None)
@@ -344,8 +345,9 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     ↓Metric             Level→ |        0 |        3 |        5
 #     -----------------------------------------------------------
 #     Quantum operations:        |
-#     - Total                    |        3 | 2.853E+8 | 1.209E+9
+#     - Total                    |        4 | 2.853E+8 | 1.209E+9
 #       - 1C(TrotterCGF)         |        1 |        0 |        0
+#       - Hadamard               |        1 | 2.076E+6 |        0
 #       - PhaseGradientStatePrep |        1 |        0 |        0
 #       - SumOfSlatersPrep       |        1 |        0 |        0
 #       - Adjoint(S)             |        0 | 6.923E+5 |        0
@@ -353,7 +355,6 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #       - CNOT                   |        0 | 1.185E+7 |        0
 #       - CZ                     |        0 |      710 |        0
 #       - GlobalPhase            |        0 | 5.157E+6 | 2.053E+7
-#       - Hadamard               |        0 | 2.076E+6 |        0
 #       - PPM-w1                 |        0 |    2,519 | 3.079E+8
 #       - PPM-w2                 |        0 |       73 | 2.960E+8
 #       - PPM-w3                 |        0 |       71 | 1.185E+7
