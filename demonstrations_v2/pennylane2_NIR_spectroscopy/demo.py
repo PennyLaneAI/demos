@@ -6,7 +6,7 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
 
     | This demo is compatible with ``pennylane2``, which can be installed in your Python environment
       with:
-    | ``pip install --pre pennylane2``
+    | ``pip install --pre pennylane2``.
 
 `PennyLane 2 <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
 just been launched in open beta, and it's here to do something better than ever before: take your
