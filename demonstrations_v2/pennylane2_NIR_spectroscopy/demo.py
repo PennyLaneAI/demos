@@ -21,10 +21,11 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
 
 `PennyLane 2 (v2.0.0b1) <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
 just been launched in open beta, and it's here to do something better than ever before: take your
-meaningful quantum algorithms from inspiration to implementation. Fault-tolerant quantum algorithms are a topic of much research,
-and often times the published result includes an *estimate* of an algorithm's quantum resources,
-but not necessarily an end-to-end software implementation, which can provide a more accurate
-resource profile and a route to execution. With PennyLane 2, why not do both at once?
+meaningful quantum algorithms from inspiration to implementation. Fault-tolerant quantum
+algorithms are a topic of much research, and often times the published result includes an
+*estimate* of an algorithm's quantum resources, but not necessarily an end-to-end software
+implementation, which can provide a more accurate resource profile and a route to execution. With
+PennyLane 2, why not do both at once?
 
 `PennyLane 2 <https://docs.pennylane.ai/en/v2.0.0b1/>`__ runs every program through a single
 compilation pipeline, powered by `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is
