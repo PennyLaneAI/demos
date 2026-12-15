@@ -7,18 +7,6 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
     This demo is compatible with ``pennylane2``, which can be installed with
     ``pip install --pre pennylane2`` in your Python environment.
 
-.. warning::
-
-    TODO: This demo is not executed when the website is built. The outputs shown were generated
-    with the development versions of PennyLane and Catalyst; update them to the open beta release
-    versions.
-
-    TODO: Once the beta is published, install it with ``pip install --pre pennylane2`` and verify
-    that the demo runs and its outputs match.
-
-    TODO: The PennyLane 2 beta blog post link is the expected URL; the post goes live on
-    2026-12-16. Verify the link once it is published.
-
 `PennyLane 2 (v2.0.0b1) <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
 just been launched in open beta, and it's here to do something better than ever before: take your
 meaningful quantum algorithms from inspiration to implementation. Fault-tolerant quantum
