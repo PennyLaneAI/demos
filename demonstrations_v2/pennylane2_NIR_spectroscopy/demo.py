@@ -121,9 +121,9 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 #   applies the time evolution, controlled on the Hadamard-test qubit with `ctrl()
 #   <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.ctrl.html>`__. With
 #   ``double_phase=True``, the control qubit selects between :math:`e^{-iHt}` and
-#   :math:`e^{iHt}`, a cheaper variant of the Hadamard test [#Fomichev2025]_ that measures
-#   :math:`C(2t)` up to complex conjugation, while we keep the evolution time and Trotter steps
-#   of [#Malpathak2026]_.
+#   :math:`e^{iHt}`, a cheaper variant of the Hadamard test [#Fomichev2025]_ [#Loaiza2025]_ that
+#   measures :math:`C(2t)` up to complex conjugation, while we keep the evolution time and Trotter
+#   steps of [#Malpathak2026]_.
 #
 # Additionally, `PhaseGradientStatePrep
 # <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.PhaseGradientStatePrep.html>`__
