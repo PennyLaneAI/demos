@@ -178,7 +178,7 @@ plt.show()
 ##############################################################################
 # Or we can visualize the optimization path in the parameter space using a contour plot.
 # Energies at different grid points have been pre-computed, and they can be downloaded by
-# clicking :download:`here<../_static/demonstration_assets/vqe_qng/param_landscape.npy>`.
+# clicking `here <../_static/demonstration_assets/vqe_qng/param_landscape.npy>`__.
 
 # Discretize the parameter space
 theta0 = np.linspace(0.0, 2.0 * np.pi, 100)

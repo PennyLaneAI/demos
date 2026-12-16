@@ -467,7 +467,7 @@ params = np.load("error_mitigation/params.npy")
 
 ##############################################################################
 # These parameters can be downloaded by clicking
-# :download:`here <../_static/demonstration_assets/error_mitigation/params.npy>`. We are now ready to set up the
+# `here <../_static/demonstration_assets/error_mitigation/params.npy>`__. We are now ready to set up the
 # variational circuit and run on the ideal and noisy devices.
 
 from pennylane import qchem
