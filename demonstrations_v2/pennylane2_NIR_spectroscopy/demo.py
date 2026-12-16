@@ -8,13 +8,13 @@ Using PennyLane 2 to compile near-infrared spectroscopy with 176 qubits
       with:
     | ``pip install --pre pennylane2``.
 
-`PennyLane 2 <https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ has
-just been launched in open beta, and it's here to do something better than ever before: take your
-meaningful quantum algorithms from inspiration to an end-to-end implementation. Fault-tolerant
-quantum algorithms are a topic of much research, and often times the published result includes an
-*estimate* of an algorithm's quantum resources, but not necessarily a fully compiled software
-implementation, which can provide a more accurate resource profile and a route to execution. With
-PennyLane 2, why not do both at once?
+`PennyLane 2 has just been launched
+<https://pennylane.ai/blog/2026/12/pennylane2-release-2.0.0b1/>`__ in open beta, and it's here to
+do something better than ever before: take your meaningful quantum algorithms from inspiration to an
+end-to-end implementation. Fault-tolerant quantum algorithms are a topic of much research, and often
+times a published result will include an *estimate* of an algorithm's quantum resources, but not
+necessarily a fully compiled software implementation, which can provide a more accurate resource
+profile and a route to execution. With PennyLane 2, why not do both at once?
 
 `PennyLane 2 <https://docs.pennylane.ai/en/v2.0.0b1/>`__ runs every program through a single
 compilation pipeline, powered by `Catalyst <https://docs.pennylane.ai/projects/catalyst>`__. That is
@@ -23,7 +23,7 @@ what makes estimating, compiling and analyzing algorithms at the FTQC scale fast
 In this demo, we'll answer this with a real application: near-infrared (NIR) spectroscopy
 [#Loaiza2025]_. By the end of this tutorial, we will have written the full circuit with three
 high-level PennyLane 2 operations, estimated its cost in Clifford gates, :math:`T` gates and
-:math:`R_Z` rotations, and compiled it to `Pauli-based computation
+:math:`Z` rotations, and compiled it to `Pauli-based computation
 <https://pennylane.ai/compilation/pauli-based-computation>`__, with its resources analyzed
 throughout the compilation pipeline.
 """
@@ -76,7 +76,7 @@ epsilon = 1e-10  # accuracy of each rotation
 # `CGFHamiltonian <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.CGFHamiltonian.html>`__
 # class which holds the tensors that define the fragments.
 # The initial state is a superposition of several computational basis states with their respective
-# coefficients, where each basis state corresponds to a Christiansen-like hardcore boson
+# coefficients where each basis state corresponds to a Christiansen-like hardcore boson
 # occupation-number index.
 
 import time
@@ -121,9 +121,9 @@ print(f"{len(indices)} basis states on {num_qubits} qubits")
 #   applies the time evolution, controlled on the Hadamard-test qubit with `ctrl()
 #   <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.ctrl.html>`__. With
 #   ``double_phase=True``, the control qubit selects between :math:`e^{-iHt}` and
-#   :math:`e^{iHt}`, a cheaper variant of the Hadamard test [#Fomichev2025]_ [#Loaiza2025]_ that
-#   measures :math:`C(2t)` up to complex conjugation, while we keep the evolution time and Trotter
-#   steps of [#Malpathak2026]_.
+#   :math:`e^{iHt}`, a cheaper variant of the Hadamard test that measures :math:`C(2t)` up to
+#   complex conjugation [#Fomichev2025]_ [#Loaiza2025]_, while we keep the evolution time and
+#   Trotter steps of [#Malpathak2026]_.
 #
 # Additionally, `PhaseGradientStatePrep
 # <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.PhaseGradientStatePrep.html>`__
@@ -223,7 +223,7 @@ qp.add_decomps(qp.PhaseGradientStatePrep, pgsp_rule)
 # ----------------
 #
 # Before compiling in full, we'll estimate the resources to get an idea of the scale of our
-# algorithm. We'll include Clifford gates, :math:`T` gates and :math:`R_Z` rotations in our target
+# algorithm. We'll include Clifford gates, :math:`T` gates and :math:`Z` rotations in our target
 # gate set, along with the Pauli product measurements. We
 # provide our own weights to the gates included in the gate set, which the decomposition system
 # will account for during optimization.
@@ -241,7 +241,7 @@ gate_set = (
 # The `estimate() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.estimate.html>`__
 # function provides a resource projection by querying the decomposition system: it selects the most
 # efficient registered rule for every operator with respect to the weighted gate set, and compounds
-# the resources without the cost of *actually* decomposing the operators and doing operator
+# the resources without the cost of *actually* decomposing the operators and performing operator
 # replacement.
 
 t1 = time.time()
@@ -283,7 +283,7 @@ print(resources)
 
 ######################################################################
 # In just a few seconds, we have the resources of a circuit with over 20 million operations. Most of
-# the cost is in the :math:`R_Z` rotations of the time evolution: about :math:`5.2 \times 10^6` of
+# the cost is in the :math:`Z` rotations of the time evolution: about :math:`5.2 \times 10^6` of
 # them, each worth approximately 50 :math:`T` gates at our desired accuracy when discretized with
 # the mixed method of ``gridsynth`` [#Kliuchnikov2023]_, as we'll see below. That amounts to
 # roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
@@ -310,7 +310,7 @@ print(resources)
 #    rules that were not chosen by ``decompose``, some of which contain controlled rotations that
 #    the next pass cannot handle.
 # #. `gridsynth() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.gridsynth.html>`__
-#    discretizes each :math:`R_Z` rotation to accuracy :math:`\epsilon`, directly as :math:`\pi/8`
+#    discretizes each :math:`Z` rotation to accuracy :math:`\epsilon`, directly as :math:`\pi/8`
 #    and Clifford PPRs (``ppr_basis=True``).
 # #. `to_ppr() <https://docs.pennylane.ai/en/v2.0.0b1/code/api/pennylane2.transforms.to_ppr.html>`__
 #    converts the remaining gates into PPRs.
@@ -385,7 +385,7 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 # We've left out the rows of PPMs acting on 4 to 49 wires for brevity, which account for a tiny
 # fraction of the total number of instructions. The three high-level operations we initially wrote
 # our circuit with have now become over a quarter of a billion operations after ``gridsynth``, and
-# finally over one billion PBC instructions. Every :math:`R_Z` rotation becomes about 50
+# finally over one billion PBC instructions. Every :math:`Z` rotation becomes about 50
 # :math:`\pi/8` PPRs, and each of those consumes a magic state (``pbc.fabricate``), the dominant
 # cost of fault-tolerant computation [#Litinski2019]_.
 #
