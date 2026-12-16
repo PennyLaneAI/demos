@@ -406,11 +406,30 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 # References
 # ----------
 #
+# .. [#Loaiza2025]
+#
+#     I. Loaiza, S. Fomichev, D. Motlagh, P. A. M. Casares, D. Honciuc Menendez, S. Shum,
+#     A. Delgado, J. M. Arrazola,
+#     "Simulating near-infrared spectroscopy on a quantum computer for enhanced chemical
+#     detection". `arXiv:2504.10602 <https://arxiv.org/abs/2504.10602>`__ (2025).
+#
+# .. [#Malpathak2026]
+#
+#     S. Malpathak, S. D. Kallullathil, I. Loaiza, S. Fomichev, J. M. Arrazola, A. F. Izmaylov,
+#     "Trotter simulation of vibrational Hamiltonians on a quantum computer".
+#     `J. Chem. Theory Comput. 22, 95 (2026) <https://doi.org/10.1021/acs.jctc.5c01600>`__.
+#
 # .. [#Cohn2021]
 #
 #     J. Cohn, M. Motta, R. M. Parrish,
 #     "Quantum Filter Diagonalization with Compressed Double-Factorized Hamiltonians".
 #     `PRX Quantum 2, 040352 (2021) <https://doi.org/10.1103/PRXQuantum.2.040352>`__.
+#
+# .. [#Oumarou2024]
+#
+#     O. Oumarou, M. Scheurer, R. M. Parrish, E. G. Hohenstein, C. Gogolin,
+#     "Accelerating Quantum Computations of Chemistry Through Regularized Compressed Double
+#     Factorization". `Quantum 8, 1371 (2024) <https://doi.org/10.22331/q-2024-06-13-1371>`__.
 #
 # .. [#Fomichev2025]
 #
@@ -425,28 +444,9 @@ print(qp.analyze(pipeline(circuit), level=[0, 3, 5])())
 #     "Shorter quantum circuits via single-qubit gate approximation".
 #     `Quantum 7, 1208 (2023) <https://doi.org/10.22331/q-2023-12-18-1208>`__.
 #
-# .. [#Loaiza2025]
-#
-#     I. Loaiza, S. Fomichev, D. Motlagh, P. A. M. Casares, D. Honciuc Menendez, S. Shum,
-#     A. Delgado, J. M. Arrazola,
-#     "Simulating near-infrared spectroscopy on a quantum computer for enhanced chemical
-#     detection". `arXiv:2504.10602 <https://arxiv.org/abs/2504.10602>`__ (2025).
-#
 # .. [#Litinski2019]
 #
 #     D. Litinski,
 #     "A Game of Surface Codes: Large-Scale Quantum Computing with Lattice Surgery".
 #     `Quantum 3, 128 (2019) <https://doi.org/10.22331/q-2019-03-05-128>`__.
-#
-# .. [#Malpathak2026]
-#
-#     S. Malpathak, S. D. Kallullathil, I. Loaiza, S. Fomichev, J. M. Arrazola, A. F. Izmaylov,
-#     "Trotter simulation of vibrational Hamiltonians on a quantum computer".
-#     `J. Chem. Theory Comput. 22, 95 (2026) <https://doi.org/10.1021/acs.jctc.5c01600>`__.
-#
-# .. [#Oumarou2024]
-#
-#     O. Oumarou, M. Scheurer, R. M. Parrish, E. G. Hohenstein, C. Gogolin,
-#     "Accelerating Quantum Computations of Chemistry Through Regularized Compressed Double
-#     Factorization". `Quantum 8, 1371 (2024) <https://doi.org/10.22331/q-2024-06-13-1371>`__.
 #
