@@ -11,12 +11,10 @@
   "executable_stable": false,
   "executable_latest": false,
   "dateOfPublication": "2026-12-16T15:00:00+00:00",
-  "dateOfLastModification": "2026-12-16T15:00:00+00:00",
+  "dateOfLastModification": "2026-12-16T19:00:00+00:00",
   "categories": [
     "Algorithms",
-    "Quantum Chemistry",
     "Compilation",
-    "Resource Estimation",
     "Quantum Computing"
   ],
   "tags": [],
