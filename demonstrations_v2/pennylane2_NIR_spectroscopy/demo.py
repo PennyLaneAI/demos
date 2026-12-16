@@ -285,7 +285,7 @@ print(resources)
 # In just a few seconds, we have the resources of a circuit with over 20 million operations. Most of
 # the cost is in the :math:`Z` rotations of the time evolution: about :math:`5.2 \times 10^6` of
 # them, each worth approximately 50 :math:`T` gates at our desired accuracy when discretized with
-# the mixed method of ``gridsynth`` [#Kliuchnikov2023]_, as we'll see below. That amounts to
+# the ``"mixed"`` method of ``gridsynth`` [#Kliuchnikov2023]_, as we'll see below. That amounts to
 # roughly :math:`2.6 \times 10^8` :math:`T` gates in total.
 #
 # A thorough analysis
