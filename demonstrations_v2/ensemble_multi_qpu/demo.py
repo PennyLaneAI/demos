@@ -303,7 +303,7 @@ def predict(params, x=None, parallel=True):
 # ----------------
 #
 # To test our model, we first load a pre-trained set of parameters which can also be downloaded
-# by clicking :download:`here <../_static/demonstration_assets/ensemble_multi_qpu/params.npy>`.
+# by clicking `here <../_static/demonstration_assets/ensemble_multi_qpu/params.npy>`__.
 
 
 params = np.load("../_static/demonstration_assets/ensemble_multi_qpu/params.npy")
