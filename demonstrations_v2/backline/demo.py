@@ -96,7 +96,7 @@ with Catalyst, but you can point this to any pre-compiled decoding library you w
 import os
 from pathlib import Path
 
-import pennylane as qp
+import pennylane2 as qp
 
 STEANE_LIB_CPU = str(
     Path(os.environ.get("CATALYST_ROOT", "~/catalyst")).expanduser()
@@ -178,7 +178,7 @@ print("samples:", ghz())
 # matrices:
 
 import numpy as np
-import pennylane as qp
+import pennylane2 as qp
 
 Hx = np.array([[1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0],
                [0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0],
@@ -235,11 +235,18 @@ N = 13  # data wires
 AUX = N  # index of the single re-used auxiliary wire
 qdev = qp.device("lightning.qubit", wires=N + 1)
 
+# The remote controller simulates with Lightning, so Lightning's runtime library goes along with it.
+import pennylane_lightning
+
+LIGHTNING_DIR = Path(pennylane_lightning.__path__[0])
+LIGHTNING_FILES = [LIGHTNING_DIR / "liblightning_qubit_catalyst.so"]
+LIGHTNING_FILES += sorted((LIGHTNING_DIR.parent / "pennylane_lightning.libs").glob("libgomp-*.so*"))
+
 CPU = qp.Controller(
     name="cpu-controller",
     device=qdev,
     remote=True,
-    executor_options={**SERVER, "port": 8810},
+    executor_options={**SERVER, "port": 8810, "deploy": SERVER["deploy"] + LIGHTNING_FILES},
     init_args={"config": "dev=mlx5_1;gid=3;cpu_pin=4;rt=1"}
 )
 
@@ -325,7 +332,7 @@ def encoded_decoded_circuit(error_kind):
         qp.SWAP(wires=[a, b])
 
     # QEC decoding using our belief-propagation decoder
-    correction_rounds()
+    correction_rounds(error_kind)
 
     return (qp.expval(mean_stabilizer(Hz, qp.Z)), qp.expval(mean_stabilizer(Hx, qp.X)))
 

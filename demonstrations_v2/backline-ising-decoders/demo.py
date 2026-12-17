@@ -185,7 +185,7 @@ dem.to_file("circuit.dem")
 # ONNX model as a coprocessing function using `qp.backline.onnx_decoder
 # <https://docs.pennylane.ai/en/latest/code/api/pennylane.backline.onnx_decoder.html>`__:
 
-import pennylane as qp
+import pennylane2 as qp
 
 predecoder_fn = qp.backline.onnx_decoder("predecoder.onnx")
 
@@ -276,7 +276,7 @@ def match(residual) -> int:
 # The QNode takes the shot's 120 detectors, and
 #
 # 1. sends them to the GPU coprocessor with ``qp.backline.decode``, which returns the pre-decoder's
-#    121-byte output (``bitpack=False`` sends one byte per detector, matching the model's input);
+#    121-byte output (one byte per detector, matching the model's input);
 #
 # 2. runs PyMatching on the residual detectors, and combines the two predicted logical corrections
 #    (a logical correction applied twice cancels out, so we take their XOR); and
@@ -295,7 +295,7 @@ from jax import numpy as jnp
 def decode_shot(dets):
     """Decode one shot and apply the predicted logical correction."""
     # Stage 1: pre-decode on the GPU coprocessor.
-    predecoded = qp.backline.decode(dets, bitpack=False)
+    predecoded = qp.backline.decode(dets)
     pre_flip, residual = predecoded[0], predecoded[1:]
 
     # Stage 2: decode the residual detectors with PyMatching on the controller.
