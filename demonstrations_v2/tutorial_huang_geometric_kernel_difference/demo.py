@@ -237,11 +237,9 @@ from sklearn.metrics.pairwise import rbf_kernel
 # ---------------------------------------------------------------------------#
 # Classical RBF Gram matrix                                                  #
 # ---------------------------------------------------------------------------#
-def classical_rbf_kernel(X, gamma=1.0):
-    return rbf_kernel(X, gamma=gamma)
-
-
-K_classical = classical_rbf_kernel(X_train)
+# Use the same kernel for fitting and prediction.
+classical_gamma = 1.0
+K_classical = rbf_kernel(X_train, gamma=classical_gamma)
 print(f"K_RBF shape: {K_classical.shape}")
 
 # ---------------------------------------------------------------------------#
@@ -305,18 +303,18 @@ def calculate_gamma(vectors):
     return 1.0 / (d * var) if var > 1e-8 else 1.0
 
 
-def pqk_kernel_matrix(X, embedding_func):
-    """Computes PQK kernel matrix from Pauli vectors + RBF kernel."""
-    pauli_vecs = get_pauli_vectors(embedding_func, X)
-    gamma = calculate_gamma(pauli_vecs)
-    return rbf_kernel(pauli_vecs, gamma=gamma)
+def fit_pqk(X, embedding_func):
+    """Keep the training vectors and bandwidth for future queries."""
+    vectors = get_pauli_vectors(embedding_func, X)
+    gamma = calculate_gamma(vectors)
+    return rbf_kernel(vectors, gamma=gamma), vectors, gamma
 
 
 print("Computing PQK-E1 (Pauli + RBF)...")
-K_pqk_E1 = pqk_kernel_matrix(X_train, embedding_E1)
+K_pqk_E1, pauli_train_E1, gamma_E1 = fit_pqk(X_train, embedding_E1)
 
 print("Computing PQK-E2 (Pauli + RBF)...")
-K_pqk_E2 = pqk_kernel_matrix(X_train, embedding_E2)
+K_pqk_E2, pauli_train_E2, gamma_E2 = fit_pqk(X_train, embedding_E2)
 
 print(f"K_PQK_E1 shape: {K_pqk_E1.shape}")
 print(f"K_PQK_E2 shape: {K_pqk_E2.shape}")
@@ -431,7 +429,7 @@ def train_evaluate_svm(K_train, K_test, y_train, y_test, name):
 results = {}
 
 # Classical RBF
-K_rbf_test = rbf_kernel(X_test, X_train)
+K_rbf_test = rbf_kernel(X_test, X_train, gamma=classical_gamma)
 results["Classical RBF"] = train_evaluate_svm(
     K_classical, K_rbf_test, y_train, y_test, "Classical RBF"
 )
@@ -450,14 +448,12 @@ results["QK-E2"] = train_evaluate_svm(K_quantum_E2, K_qk_e2_test, y_train, y_tes
 
 # PQK E1
 pauli_test_E1 = get_pauli_vectors(embedding_E1, X_test)
-gamma_E1 = calculate_gamma(np.vstack((get_pauli_vectors(embedding_E1, X_train), pauli_test_E1)))
-K_pqk_e1_test = rbf_kernel(pauli_test_E1, get_pauli_vectors(embedding_E1, X_train), gamma=gamma_E1)
+K_pqk_e1_test = rbf_kernel(pauli_test_E1, pauli_train_E1, gamma=gamma_E1)
 results["PQK-E1"] = train_evaluate_svm(K_pqk_E1, K_pqk_e1_test, y_train, y_test, "PQK E1")
 
 # PQK E2
 pauli_test_E2 = get_pauli_vectors(embedding_E2, X_test)
-gamma_E2 = calculate_gamma(np.vstack((get_pauli_vectors(embedding_E2, X_train), pauli_test_E2)))
-K_pqk_e2_test = rbf_kernel(pauli_test_E2, get_pauli_vectors(embedding_E2, X_train), gamma=gamma_E2)
+K_pqk_e2_test = rbf_kernel(pauli_test_E2, pauli_train_E2, gamma=gamma_E2)
 results["PQK-E2"] = train_evaluate_svm(K_pqk_E2, K_pqk_e2_test, y_train, y_test, "PQK E2")
 
 # Summary
@@ -502,11 +498,11 @@ plt.show()
 # will perform best on a given task, but rather to obtain a collection of kernels that have the *potential* 
 # to offer an advantage.
 #
-# Here, PQK-E1 and PQK-E2 both had the potential for an advantage over classical, but PQK-E2 is the
-# only one that actually achieved the advantage. As a simple practical rule, if :math:`g` is low, then
-# we can immediately discard a quantum kernel, whereas if :math:`g` is high, we keep the kernel as a
-# potential solution because it offers a potential for an improvement on our classification problem.
-# This way, we have an important diagnostic tool to filter out bad quantum kernels for our data.
+# The classical RBF and PQK-E2 both classify all 90 test examples correctly
+# on this split. The geometric difference alone cannot tell us which
+# classifier will generalize better. For each RBF kernel we use the same
+# training bandwidth when evaluating new examples, so a query's kernel
+# values do not depend on which other examples share the test batch.
 #
 # Conclusion
 # ----------
